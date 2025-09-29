@@ -1,0 +1,198 @@
+---
+title: "Quantiseq / XCell preliminary"
+author: "AS"
+execute: 
+  warning: false
+  echo: false
+format: 
+  html:
+    toc: true
+    toc-location: left-body
+    toc-expand: true
+    code-overflow: wrap
+    code-fold: true
+    fontsize: 10pt
+    mainfont: Times
+    monofont: Monospace
+    page-layout: full
+    embed-resources: true
+editor_options: 
+  chunk_output_type: console
+---
+
+
+
+```{r}
+knitr::opts_chunk$set(
+  out.width = "100%",
+  cache = F,
+  fig.height = 10,
+  fig.width = 10
+)
+```
+
+
+```{r}
+library(tidyverse)
+library(immunedeconv)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(immunedeconv)
+library(tibble)
+library(readxl)
+library(ggridges)
+library(pheatmap)
+library(ggpubr)
+library(purrr)
+library(patchwork)
+library(forcats)
+
+```
+
+
+```{r}
+my_color_palette <- colorRampPalette(c("blue", "white", "red"))(100)
+```
+
+
+# Import the data
+
+Ying Wu ran the RENEE pipeline on the raw fastq files. Which I think include the RSEM based normalization.
+
+The data which is used by the immunedeconv package is the tpm data which was provided by Ying. 
+
+```{r}
+
+# import the data
+tpm <- read.delim("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/rnaseq/RSEM.genes.TPM.48samples_filtered.txt")
+
+# remove the ENSMBL gene ID
+tpm <- tpm %>%
+  dplyr::select(-gene_id)
+
+# Gene name to rownames to get  a numeric matrix.
+# ‘ACTL10’, ‘ANAPC1P2’, ‘ARMCX5-GPRASP2’, ‘MATR3’, ‘POLR2J3’, ‘POLR2J4’, ‘RGS5’, ‘RMRP’, ‘SLFN12L’, ‘SNORA17B’, ‘TMSB15B’, ‘U2’, ‘ZNF883’ are duplicated
+# So, grouped the rows by the duplicates and summarised into an arithmetic average. 
+tpm <- tpm %>%
+  group_by(symbol) %>%
+  summarise(across(everything(), mean, na.rm = TRUE), .groups = "drop") %>%
+  column_to_rownames(var = "symbol")
+
+```
+
+
+# Immunedeconv package
+
+
+### Quantiseq
+
+```{r}
+
+res_quantiseq <- deconvolute(tpm, "quantiseq", tumor = TRUE)
+
+```
+
+A plot of the output from quantiseq, stacked bar
+
+```{r}
+
+res_quantiseq %>%
+  gather(sample, fraction, -cell_type) %>%
+  # dplyr::filter(!(cell_type %in% "uncharacterized cell")) %>%
+  # plot as stacked bar chart
+  ggplot(aes(x = sample, y = fraction, fill = cell_type)) +
+  geom_bar(stat = "identity", position = "fill") +
+  coord_flip() +
+  scale_fill_brewer(palette = "Paired") +
+  scale_x_discrete(limits = rev(levels(res_quantiseq)))
+
+
+```
+
+
+After removing the Uncharacterized cell and in ascending order of the CD8 T cell fraction
+
+```{r}
+
+cell_of_interest = "T cell CD8+"
+
+# stacked bar chart of all cell types
+res_quantiseq %>%
+  gather(sample, fraction, -cell_type) %>%
+  dplyr::filter(!(cell_type %in% "uncharacterized cell")) %>%
+  mutate(cell_type = as.factor(cell_type)) %>%
+  mutate(cell_type = relevel(cell_type, cell_of_interest)) %>%
+  # plot as stacked bar chart %>%
+  (function(df) left_join(df, df %>% dplyr::filter(cell_type == cell_of_interest) %>%
+     select(sample, fraction) %>%
+     rename(cell_type_score = fraction), by = "sample")) %>%
+  ggplot(aes(y = fct_reorder2(sample, cell_type, cell_type_score), x = fraction, fill = cell_type)) +
+  geom_bar(stat = "identity", position = "fill") +
+  coord_flip() +
+  scale_fill_brewer(palette = "Paired") +
+  scale_y_discrete(limits = rev(levels(res_quantiseq)))+
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        legend.position = "bottom",
+        axis.text.x = element_text(angle = 90))
+
+
+
+  
+```
+
+
+Stacked density plot
+
+```{r}
+res_quantiseq %>%
+  dplyr::filter(cell_type != "uncharacterized cell") %>%
+  gather(sample, fraction, -cell_type) %>% 
+  group_by(sample) %>%
+  mutate(norm_fraction = fraction / rowsum(fraction, group = sample)) %>%
+  ggplot(aes(x = norm_fraction, y = cell_type))+
+  geom_density_ridges()
+```
+
+
+
+### XCell
+
+Compare for any cell type only BETWEEN samples. Do not compare across different cell types
+
+```{r}
+
+res_xcell <- deconvolute(tpm, "xcell", tumor = TRUE)
+
+res_xcell <- res_xcell %>%
+  column_to_rownames(var = "cell_type")
+
+res_xcell %>%
+  # dplyr::select(!starts_with(c("PBCRYJ", "PBBRAH", "PBBXKW", "PBBXEP"))) %>%
+pheatmap::pheatmap(scale = "row", color = colorRampPalette(c("blue", "white", "red"))(100))
+
+```
+
+
+It appears that PBBCRYJ is an outlier highly inflamed patient which might be skewing things.
+Removing the patient and re-plotting the data
+
+```{r}
+res_xcell %>%
+  dplyr::select(!starts_with(c("PBCRYJ"))) %>%
+pheatmap::pheatmap(scale = "row", color = colorRampPalette(c("blue", "white", "red"))(100))
+```
+
+3 more outliers: PBBRAH, PBBXKW, PBBXEP which appear to be quite inflamed.
+
+PBBRAH has a couple of STDev higher T cells. And the other two have really high immune score.
+
+```{r}
+res_xcell %>%
+  dplyr::select(!starts_with(c("PBCRYJ", "PBBRAH", "PBBXKW", "PBBXEP"))) %>%
+pheatmap::pheatmap(scale = "row", color = colorRampPalette(c("blue", "white", "red"))(100))
+```
+
+
+We can then see the patients having a high number of the B cells / Plasma cells.
