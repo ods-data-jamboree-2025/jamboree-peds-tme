@@ -1,0 +1,82 @@
+---
+title: "Relationship between gene expression and immune scores"
+output: html_notebook
+author: Stephanie J. Spielman
+---
+
+This notebook looks at the relationship between gene expression (log TPM) for a handful of relevant genes and the `ESTIMATE`-calculated immune score.
+
+
+```{r setup}
+library(ggplot2)
+theme_set(theme_bw())
+```
+
+
+First we read the input data: TPM and ESTIMATE scores.
+
+```{r} 
+tpm_dat <- readr::read_tsv("data/raw_count_48samples.txt") # note that this file is ignored from the repo
+estimate_df <- readr::read_csv("05_immunedeconv_output/immunedeconv_estimate_results.csv")
+```
+
+These are the genes of interest:
+
+```{r}
+genes_we_care_about <- c(
+  "CD274", #check
+  "HAVCR2", #check
+  "LAG3", #check
+  "PDCD1", #check
+  "CXCL13", #TLS/tumor cells
+  "CD276", #check
+  "GAPDH", # housekeeping expect no correlation
+  "MKI67" # has potential to be correlated
+)
+```
+
+
+Prepare to visualize:
+
+```{r}
+# create data frame
+plot_df <- tpm_dat |> 
+  dplyr::filter(symbol %in% genes_we_care_about) |>
+  tidyr::pivot_longer(-c(gene_id, symbol), names_to = "sample", values_to = "tpm") |>
+  dplyr::mutate(log_tpm = log1p(tpm)) |>
+  dplyr::left_join(estimate_df, by = "sample") 
+
+
+# add r^2 and p value into facetlabels
+facet_labels <- plot_df |>
+  dplyr::group_by(symbol) |>
+  dplyr::summarize(
+    r2 = round(cor(ImmuneScore, log_tpm)**2,2),
+    p = round(cor.test(ImmuneScore, log_tpm)$p.value, 4)
+  ) |>
+  dplyr::mutate(label = glue::glue("{symbol} (R^2={r2}; P={p})")) |>
+  dplyr::pull(label)
+plot_df$symbol <- factor(plot_df$symbol, levels = genes_we_care_about, labels = facet_labels)
+```
+
+
+Plot!
+
+```{r, fig.width = 10, fig.height = 5}
+ggplot(plot_df) + 
+  aes(x = log_tpm, y = ImmuneScore) +
+  geom_point() + 
+  geom_smooth(method = "lm") + 
+  facet_wrap(vars(symbol), scales= "free_x", nrow = 2) +
+  labs(
+    x = "log TPM expression", 
+    y = "ESTIMATE Immune score"
+  ) 
+```
+
+
+## Session Info
+
+```{r}
+sessionInfo()
+```
