@@ -63,6 +63,28 @@ Cluster 3 and 4 appear to be the samples which could be most amenable to ICB –
 <img width="568" height="572" alt="image" src="https://github.com/user-attachments/assets/691640d7-0a8c-456f-89c6-262ef87d65d4" />
 
 
+## TLS / Lymphoid aggregate picture
+<img width="808" height="311" alt="image" src="https://github.com/user-attachments/assets/710e676b-6dce-44bd-9933-8da56a00b5cf" /> 
+
+## Summary, Challenges, and Opportunities
+**Summary**  
+Through a new Jamboree collaboration, we’ve developed a comprehensive approach to immune profile pediatric STS’s  
+
+**Challenges**  
+Institutional roadblocks to dbGap access   
+Accurate integrated diagnosis is essential   
+Small data set to start   
+Inconsistent quality in tissue images due to differences in tissue processing; fresh frozen is optimized for nucleic acids but not morphologic studies.  
+Only 20% of samples had additional slides to request  
+
+**Opportunities**  
+This could be the basis of future proposals  
+Translational implications leading to clinical trials  
+
+
+
+
+
 
 
 
