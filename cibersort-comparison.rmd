@@ -1,0 +1,125 @@
+---
+title: "CIBERSORT comparisons"
+output: html_notebook
+author: Stephanie J. Spielman
+---
+
+We ran CIBERSORT in two ways:
+
+- Using the default LM22 reference that comes with CIBERSORT
+- Using the scRNA-seq [ScPCA Portal](https://scpca.alexslemonade.org/) sample `SCPCS000251` (an embryonal rhabdosarcoma sample) as a reference
+  - For this, non-immune cell types were removed from the refernce, and a random set of 10% `Unknown` cells were retained to constrast with immune cell types
+
+For overlapping cell types in these references, do they estimate similar cell type fractions in bulk samples?
+Mostly, this is T cells, macrophages, and monocytes.
+
+```{r setup}
+library(ggplot2)
+theme_set(theme_bw())
+```
+
+## Read/prep data
+
+```{r} 
+lm22_cibersort <- readr::read_tsv("data/TPM_48samples_CIBERSORTx_Job4_Results.txt")
+scpca_cibersort <- readr::read_tsv("data/STS_sc_ref3_CIBERSORTx_Job13_Results.txt")
+```
+
+
+```{r}
+lm22_long <- lm22_cibersort |>
+  dplyr::rename(sample = Mixture) |>
+  dplyr::select(-Correlation, -RMSE, -"P-value") |>
+  tidyr::pivot_longer(-sample, names_to = "celltype", values_to = "frac")
+
+scpca_long <- scpca_cibersort |>
+  dplyr::rename(sample = Mixture) |>
+  dplyr::select(-Correlation, -RMSE, -"P-value") |>
+  tidyr::pivot_longer(-sample, names_to = "celltype", values_to = "frac")
+```
+
+
+## Macrophages
+
+```{r}
+lm_macro <- lm22_long |>
+  dplyr::filter(stringr::str_detect(celltype, "Macrophages")) |>
+  dplyr::group_by(sample) |>
+  dplyr::summarize(lm22_frac = sum(frac))
+
+
+macro_frac <- scpca_long |>
+  dplyr::filter(stringr::str_detect(celltype, "macrophage")) |>
+  dplyr::group_by(sample) |>
+  dplyr::summarize(scpca_frac = sum(frac)) |>
+  dplyr::left_join(lm_macro, by = "sample")
+
+
+ggplot(macro_frac) + 
+  aes(x = lm22_frac, scpca_frac) + 
+  geom_point() + 
+  geom_smooth(method = "lm")
+
+```
+
+
+## T cells
+
+```{r}
+lm_t <- lm22_long |>
+  dplyr::filter(stringr::str_detect(celltype, "T cell")) |>
+  dplyr::group_by(sample) |>
+  dplyr::summarize(lm22_frac = sum(frac))
+
+
+t_frac <- scpca_long |>
+  dplyr::filter(stringr::str_detect(celltype, "T cell")) |>
+  dplyr::group_by(sample) |>
+  dplyr::summarize(scpca_frac = sum(frac)) |>
+  dplyr::left_join(lm_macro, by = "sample")
+
+
+ggplot(t_frac) + 
+  aes(x = lm22_frac, scpca_frac) + 
+  geom_point() + 
+  geom_smooth(method = "lm")
+
+```
+
+
+## Monocytes
+
+```{r}
+lm_mono <- lm22_long |>
+  dplyr::filter(stringr::str_detect(celltype, "Monocyte")) |>
+  dplyr::group_by(sample) |>
+  dplyr::summarize(lm22_frac = sum(frac))
+
+
+mono_frac <- scpca_long |>
+  dplyr::filter(stringr::str_detect(celltype, "monocyte")) |>
+  dplyr::group_by(sample) |>
+  dplyr::summarize(scpca_frac = sum(frac)) |>
+  dplyr::left_join(lm_macro, by = "sample")
+
+
+ggplot(mono_frac) + 
+  aes(x = lm22_frac, scpca_frac) + 
+  geom_point() + 
+  geom_smooth(method = "lm")
+
+```
+
+## Conclusions
+
+The scRNA-seq reference we used gives very different results from the LM22 CIBERSORT reference. 
+At least part of this is likely due o insufficient cell type information in the scRNA-seq dataset; there are many fewer cell types represented, and there generally aren't a lot of cells in each cell type.
+Combining multiple scRNA-seq datasets as a reference may be a better approach to try out.
+A future strategy could pseudobulk scRNA-seq samples of a given diagnosis to use as a reference for other samples _of that same diagnosis_. 
+
+## Session info
+
+```{r}
+sessionInfo()
+```
+
