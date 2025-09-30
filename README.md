@@ -27,6 +27,45 @@ H&E images
 **Participant with imaging**: 294  
 <img width="441" height="256" alt="image" src="https://github.com/user-attachments/assets/c66824c8-e9bd-4374-97c5-5f90a5aa067e" />  
 
+## Primary analysis for 48 Peds STS sample
+**1. Bulk RNASeq primary analysis  **
+CCBR/RENEE pipeline
+https://github.com/CCBR/RENEE
+
+**2. QC, Normalization, PCA** 
+Done in R  
+
+<img width="720" height="432" alt="image" src="https://github.com/user-attachments/assets/78ebd9d6-c270-4c32-845d-af1fc7a0125f" />
+
+**3. Deconvolution analysis**  
+CIBERSORT (https://cibersortx.stanford.edu/)  
+ESTIMATE (https://bioinformatics.mdanderson.org/estimate/)  
+MCPcounter (https://github.com/ebecht/MCPcounter)  
+xCell (https://github.com/dviraran/xCell)   
+quanTIseq (https://github.com/icbi-lab/quanTIseq)   
+
+**4. Gene signature analysis with custom signatures from Llosa lab**
+ssGSEA
+GSVA 
+
+## ssGSEA based clustering  
+Ran ssGSEA for a set of custom gene signatures.   
+
+Found 3 major sets of gene signatures: Metabolism related. Inflammatory. Immunosuppressive.   
+Found 4 clusters of samples.  
+
+<img width="567" height="589" alt="image" src="https://github.com/user-attachments/assets/c89cbe90-89bb-457c-ae2a-5b4970c6d494" />  
+
+<img width="537" height="225" alt="image" src="https://github.com/user-attachments/assets/e8bea221-a002-49b0-b4a3-a87fadb3219a" />  
+
+## Gene expression in clusters  
+Cluster 3 and 4 appear to be the samples which could be most amenable to ICB – high expression of checkpoints as well as TLS related genes.   
+<img width="568" height="572" alt="image" src="https://github.com/user-attachments/assets/691640d7-0a8c-456f-89c6-262ef87d65d4" />
+
+
+
+
+
 
 
 
