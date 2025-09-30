@@ -18,6 +18,16 @@ H&E images
 ## Project Workflow  
 <img width="720" height="344" alt="image" src="https://github.com/user-attachments/assets/6944d6b9-3440-492c-9e5d-4f4e9961f27d" />
 
+## Cohort Build
+**Dataset**: Childhood Cancer Data Initiative (CCDI): Molecular Characterization Initiative (phs002790.v9.p3)
+**Total sample number**: 323  
+**Total participant number**: 323  
+**Tumor**: 323  
+**Fastq file**: 646  
+**Participant with imaging**: 294  
+<img width="441" height="256" alt="image" src="https://github.com/user-attachments/assets/c66824c8-e9bd-4374-97c5-5f90a5aa067e" />  
+
+
 
 
 
