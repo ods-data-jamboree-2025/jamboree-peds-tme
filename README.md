@@ -12,7 +12,12 @@ Github repository for data analysis to characterize the tumor immune microenviro
 **Approaches**:  
 Bulk RNAseq  
 H&E images  
-<img width="481" height="277" alt="image" src="https://github.com/user-attachments/assets/990ee67d-7892-4c8e-ad71-5d590f16aa8b" />
+
+<img width="481" height="277" alt="image" src="https://github.com/user-attachments/assets/990ee67d-7892-4c8e-ad71-5d590f16aa8b" />  
+
+## Project Workflow  
+<img width="960" height="444" alt="image" src="https://github.com/user-attachments/assets/6944d6b9-3440-492c-9e5d-4f4e9961f27d" />
+
 
 
 
