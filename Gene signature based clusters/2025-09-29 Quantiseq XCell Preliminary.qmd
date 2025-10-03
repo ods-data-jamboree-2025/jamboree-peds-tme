@@ -1,0 +1,608 @@
+---
+title: "Quantiseq / XCell preliminary"
+author: "Aditya Suru"
+execute: 
+  warning: false
+  echo: true
+format: 
+  html:
+    toc: true
+    toc-location: left-body
+    toc-expand: true
+    code-overflow: wrap
+    code-fold: true
+    fontsize: 10pt
+    mainfont: Times
+    monofont: Monospace
+    page-layout: full
+    embed-resources: true
+editor_options: 
+  chunk_output_type: console
+---
+
+
+
+```{r}
+knitr::opts_chunk$set(
+  out.width = "100%",
+  cache = F,
+  fig.height = 10,
+  fig.width = 10
+)
+```
+
+
+```{r}
+library(tidyverse)
+library(immunedeconv)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(immunedeconv)
+library(tibble)
+library(readxl)
+library(ggridges)
+library(pheatmap)
+library(ggpubr)
+library(purrr)
+library(patchwork)
+library(forcats)
+library(RColorBrewer)
+```
+
+
+```{r}
+my_color_palette <- colorRampPalette(c("blue", "white", "red"))(100)
+```
+
+
+# Import the data
+
+Ying Wu ran the RENEE pipeline on the raw fastq files. Which I think include the RSEM based normalization.
+
+The data which is used by the immunedeconv package is the tpm data which was provided by Ying. 
+
+```{r}
+
+# import the data
+tpm <- read.delim("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/rnaseq/RSEM.genes.TPM.48samples_filtered.txt")
+
+# remove the ENSMBL gene ID
+tpm <- tpm %>%
+  dplyr::select(-gene_id)
+
+# Gene name to rownames to get  a numeric matrix.
+# ‘ACTL10’, ‘ANAPC1P2’, ‘ARMCX5-GPRASP2’, ‘MATR3’, ‘POLR2J3’, ‘POLR2J4’, ‘RGS5’, ‘RMRP’, ‘SLFN12L’, ‘SNORA17B’, ‘TMSB15B’, ‘U2’, ‘ZNF883’ are duplicated
+# So, grouped the rows by the duplicates and summarised into an arithmetic average. 
+tpm <- tpm %>%
+  group_by(symbol) %>%
+  summarise(across(everything(), mean, na.rm = TRUE), .groups = "drop") %>%
+  column_to_rownames(var = "symbol")
+
+```
+
+
+Importing the metadata
+
+```{r}
+# sts50 <- read.csv("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/50 sts metadata for jamboree.csv")
+
+sts50 <- read.delim("./phs002790_48_combine_diagnosis_with_image_select48.tsv")
+
+sts50 <- sts50 %>%
+  dplyr::select(-diagnosis) %>%
+  dplyr::rename(diagnosis = "Paper_Diagnosis")
+
+metadata <- sts50 %>%
+  dplyr::select(participant.participant_id, diagnosis)
+
+pt_sample_metadata <- data.frame(sample_id = colnames(tpm)) %>% 
+  tidyr::separate(sample_id, into = c("participant.participant_id", "to_delete"), remove = F)
+
+pt_sample_metadata <- inner_join(pt_sample_metadata, sts50, by = "participant.participant_id")
+
+pt_sample_metadata <- pt_sample_metadata %>%
+  dplyr::select(sample_id, participant.participant_id, diagnosis)
+
+pt_sample_metadata <- pt_sample_metadata %>%
+  dplyr::filter(!(participant.participant_id == "PBCJNH" & diagnosis != "CNS Sarcoma"))
+
+col_annot <- pt_sample_metadata %>%
+  column_to_rownames(var = "sample_id") %>%
+  dplyr::select(-participant.participant_id)
+
+
+
+
+
+# For 16 colors, you can extend with colorRampPalette
+
+
+# annotation_colors <- c("black", "pink", "blue", "red", "green", "orange",
+                       # "yellow", "brown", "purple", "violet", "white",
+                       # "cornflowerblue", "cornsilk", "greenyellow", "seagreen", "gold")
+
+annotation_colors <- c("#1B9E77" ,"#738040", "#fc8d62", "#C5A07A" ,"#979EC1", "#9B58A5", "#D03792", "#DB98AE", "navy", "#7FA718", "#a50026", "#DDA305",
+              "#40e0d0", "#FFED6F", "#CCEBC5", "#666666", "#1f78b4")
+length(annotation_colors)
+
+# col_anno <- list(diagnosis = list(annotation_colors))
+
+# Example: assume "diagnosis" is one of the annotation columns
+diagnosis_levels <- unique(col_annot$diagnosis)
+
+annotation_colors <- list(
+  diagnosis = setNames(
+    # annotation_colors <- colorRampPalette(brewer.pal(12, "Paired"))(16),
+    annotation_colors,
+    diagnosis_levels
+  )
+)
+  
+```
+
+
+# Immunedeconv package
+
+
+### Quantiseq
+
+```{r}
+
+res_quantiseq <- deconvolute(tpm, "quantiseq", tumor = TRUE)
+
+```
+
+A plot of the output from quantiseq, stacked bar
+
+```{r}
+
+res_quantiseq %>%
+  gather(sample, fraction, -cell_type) %>%
+  # dplyr::filter(!(cell_type %in% "uncharacterized cell")) %>%
+  # plot as stacked bar chart
+  ggplot(aes(x = sample, y = fraction, fill = cell_type)) +
+  geom_bar(stat = "identity", position = "fill") +
+  coord_flip() +
+  scale_fill_brewer(palette = "Paired") +
+  scale_x_discrete(limits = rev(levels(res_quantiseq)))
+
+
+```
+
+
+After removing the Uncharacterized cell and in ascending order of the CD8 T cell fraction
+
+```{r}
+
+cell_of_interest = "T cell CD8+"
+
+# stacked bar chart of all cell types
+res_quantiseq %>%
+  gather(sample, fraction, -cell_type) %>%
+  dplyr::filter(!(cell_type %in% "uncharacterized cell")) %>%
+  mutate(cell_type = as.factor(cell_type)) %>%
+  mutate(cell_type = relevel(cell_type, cell_of_interest)) %>%
+  # plot as stacked bar chart %>%
+  (function(df) left_join(df, df %>% dplyr::filter(cell_type == cell_of_interest) %>%
+     select(sample, fraction) %>%
+     rename(cell_type_score = fraction), by = "sample")) %>%
+  ggplot(aes(y = fct_reorder2(sample, cell_type, cell_type_score), x = fraction, fill = cell_type)) +
+  geom_bar(stat = "identity", position = "fill") +
+  coord_flip() +
+  scale_fill_brewer(palette = "Paired") +
+  scale_y_discrete(limits = rev(levels(res_quantiseq)))+
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        legend.position = "bottom",
+        axis.text.x = element_text(angle = 90))
+
+
+
+  
+```
+
+
+Stacked density plot
+
+```{r}
+res_quantiseq %>%
+  dplyr::filter(cell_type != "uncharacterized cell") %>%
+  gather(sample, fraction, -cell_type) %>% 
+  group_by(sample) %>%
+  mutate(norm_fraction = fraction / rowsum(fraction, group = sample)) %>%
+  ggplot(aes(x = norm_fraction, y = cell_type))+
+  geom_density_ridges()
+```
+
+
+
+### XCell
+
+Compare for any cell type only BETWEEN samples. Do not compare across different cell types
+
+```{r}
+
+res_xcell <- deconvolute(tpm, "xcell", tumor = TRUE)
+
+res_xcell <- res_xcell %>%
+  column_to_rownames(var = "cell_type")
+
+res_xcell %>%
+  # dplyr::select(!starts_with(c("PBCRYJ", "PBBRAH", "PBBXKW", "PBBXEP"))) %>%
+pheatmap::pheatmap(scale = "row", annotation_col = col_annot, 
+                   annotation_colors = annotation_colors,
+                   color = colorRampPalette(c("blue", "white", "red"))(100))
+
+```
+
+
+It appears that PBBCRYJ is an outlier highly inflamed patient which might be skewing things.
+Removing the patient and re-plotting the data
+
+```{r}
+res_xcell %>%
+  dplyr::select(!starts_with(c("PBCRYJ"))) %>%
+pheatmap::pheatmap(scale = "row", annotation_col = col_annot, 
+                   annotation_colors = annotation_colors,color = colorRampPalette(c("blue", "white", "red"))(100))
+```
+
+3 more outliers: PBBRAH, PBBXKW, PBBXEP which appear to be quite inflamed.
+
+PBBRAH has a couple of STDev higher T cells. And the other two have really high immune score.
+
+```{r}
+res_xcell %>%
+  dplyr::select(!starts_with(c("PBCRYJ", "PBBRAH", "PBBXKW", "PBBXEP"))) %>%
+pheatmap::pheatmap(scale = "row",  annotation_col = col_annot,  annotation_colors = annotation_colors, color = colorRampPalette(c("blue", "white", "red"))(100))
+```
+
+
+We can then see the patients having a high number of the B cells / Plasma cells.
+
+
+# Macrophage subtypes and gene signatures
+
+### Helper functions
+
+```{r}
+library(GSVA)
+library(ggridges)
+library(corto)
+library(ggpubr)
+library(ggplotify)
+
+perform_ssGSEA <- function(df, list_of_genes) {
+  s <- ssgseaParam(as.matrix(df), list_of_genes)
+  g <- gsva(s, verbose = F)
+  return(g)
+}
+
+plotHeatmap <- function(df, genes, annots, scale_by, name, annotation_colors) {
+  p <- df %>% 
+  dplyr::filter(row.names(df) %in% genes) %>%
+  pheatmap(scale = scale_by,
+  color = my_color_palette, show_colnames = T, cluster_rows = T,
+  main = name, annotation_col = col_annot, 
+                   annotation_colors = annotation_colors,)
+
+  return(p)
+
+}
+
+
+plot_ssGSEA_heatmap <- function(scores, annots = NULL, annot_colors = annotation_colors) {
+  p <- pheatmap(scores, scale = "row", annotation_col = col_annot, 
+                   annotation_colors = annot_colors,
+  color = my_color_palette, show_colnames = T, cluster_rows = T, main = "All gene signatures")
+
+  return(p)
+}
+
+
+
+runGeneSigs <- function(data, geneset_name, genes, col_annot = NULL, name, variables = NULL, annotation_colors = NULL) {
+  plotHeatmap(df = data, genes = genes, annots = col_annot, scale_by = "row", name, annotation_colors)
+}
+
+```
+
+
+```{r}
+list_files <- list.files(path = "~/nhalo1/Data July 2020 onwards/scrnaseq/signatures/", pattern = ".txt")
+list_of_genesets <- list()
+for (fname in list_files) {
+  list_of_genesets[fname] <- read.delim(paste0("~/nhalo1/Data July 2020 onwards/scrnaseq/signatures/", fname))
+}
+names(list_of_genesets) <- gsub(".txt", "", names(list_of_genesets))
+
+list_of_genesets <- list_of_genesets[c("Macrophages", "M1", "M2" ,"cDC1", "cDC2", "mDC", "MDSC", "IFNG", "Lipid metabolism", "Glutamine", "Aerobic Glycolysis", "Hypoxia")]
+
+list_of_genesets$CTL <- c("CD8A", "CD8B",
+  "GZMA", "GZMB", "GZMK", "GZMH",
+  "PRF1",
+  "GNLY",
+  "IFNG", "TNF",
+  "CXCR3", "CX3CR1",
+  "KLRD1", "KLRG1",
+  "EOMES", "TBX21", 
+  "IL2RB", "IL7R",
+  "LAG3", "PDCD1"
+)
+
+list_of_genesets[["Bcell"]] <- c(
+  "CD19", "CD20", "MS4A1",
+  "CD79A", "CD79B",
+  "PAX5", "POU2AF1", "SPIB",
+  "IGHM", "IGHD", "IGHA1", "IGHG1",
+  "CD22", "CD24", "CD37",
+  "CR2", "BANK1", "TNFRSF13C", # BAFF-R
+  "CXCR5", "MZB1"
+)
+
+# IFN-TAMs
+list_of_genesets$IFN_TAMs <- c(
+  "CASP1", "CASP4",
+  "CCL2", "CCL3", "CCL4", "CCL7", "CCL8",
+  "CD274", "CD40",
+  "CXCL2", "CXCL3", "CXCL9", "CXCL10", "CXCL11",
+  "IDO1", "IFI6", "IFIT1", "IFIT2", "IFIT3",
+  "IFITM1", "IFITM3", "IRF1", "IRF7",
+  "ISG15", "LAMP3",
+  "PDCD1LG2", "TNFSF10",
+  "C1QA", "C1QC", "CD38", "IL4I1",
+  "IFI44L"
+)
+
+# Inflam-TAMs
+list_of_genesets$Inflam_TAMs <- c(
+  "CCL2", "CCL3", "CCL4", "CCL5", "CCL20",
+  "CCL3L1", "CCL3L3",
+  "CCL4L2", "CCL4L4",
+  "CXCL1", "CXCL2", "CXCL3", "CXCL5", "CXCL8",
+  "G0S2", "IL1B", "IL1RN",
+  "IL6", "INHBA", "KLF2", "KLF6",
+  "NEDD9", "PMAIP1",
+  "S100A8", "S100A9", "SPP1"
+)
+
+# LA-TAMs
+list_of_genesets$LA_TAMs <- c(
+  "ACP5", "AOPE", "APOC1",
+  "ATF1", "C1QA", "C1QB", "C1QC",
+  "CCL18", "CD163", "CD36",
+  "CD63", "CHI3L1",
+  "CTSB", "CTSD", "CTSL", "F13A1",
+  "FABP5", "FOLR2",
+  "GPNMB", "IRF3",
+  "LGALS3", "LIPA", "LPL",
+  "MACRO", "MERTK",
+  "MMP7", "MMP9", "MMP12", "MRC1",
+  "NR1H3", "NRF1", "NUPR1",
+  "PLA2G7", "RNASE1",
+  "SPARC", "SPP1", "TFDP2",
+  "TREM2", "ZEB1"
+)
+
+# Angio-TAMs
+list_of_genesets$Angio_TAMs <- c(
+  "ADAM8", "AREG", "BNIP3",
+  "CCL2", "CCL4", "CCL20", "CD163",
+  "CD300E", "CD44", "CD55",
+  "CEBPB", "CLEC5A",
+  "CTSB", "EREG", "FCN1",
+  "FLT1", "FN1", "HES1", "IL1B",
+  "IL1RN", "IL8", "MAF", "MIF",
+  "NR1H3", "OLR1",
+  "PPARG", "S100A8", "S100A9", "S100A12",
+  "SERPINB2", "SLC2A1",
+  "SPIC", "SPP1", "THBS1",
+  "TIMP1", "VCAN", "VEGFA"
+)
+
+# Reg-TAMs
+list_of_genesets$Reg_TAMs <- c(
+  "CCL2", "CD274", "CD40",
+  "CD80", "CD86", "CHIT1",
+  "CX3CR1", "HLA-A", "HLA-C",
+  "HLA-DQA1", "HLA-DQB1",
+  "HLA-DRA", "HLA-DRB1", "HLA-DRB5",
+  "ICOSLG", "IL10", "ITGA4",
+  "LGALS9", "MACRO",
+  "MRC1", "TGFB2"
+)
+
+# Prolif-TAMs
+list_of_genesets$Prolif_TAMs <- c(
+  "CCNA2", "CDC45",
+  "CDK1", "H2AFZ",   # H2AFC likely = H2AFZ
+  "HIST1H4C", "HMGB1",
+  "HMGN2", "MKI67",
+  "RRM2", "STMN1",
+  "TOP2A", "TUBA1B",
+  "TUBB", "TYMS"
+)
+
+
+list_of_genesets_TAMs <- list_of_genesets[c("Prolif_TAMs", "Reg_TAMs", "IFN_TAMs", "Inflam_TAMs", 
+                                            "LA_TAMs", "Angio_TAMs")]
+
+
+```
+
+
+### 6 TAM subsets
+
+
+```{r}
+scores <- perform_ssGSEA(tpm, list_of_genesets_TAMs)
+names(scores) <- names(df)
+p2 <- plot_ssGSEA_heatmap(scores)
+
+
+```
+
+
+
+```{r}
+# for (i in 1:length(list_of_genesets_TAMs)) {
+# # for (i in 1:2) {
+#   geneset_name = names(list_of_genesets_TAMs)[i]
+# 
+#   genes <- list_of_genesets[[i]]
+#   print(i)
+#   runGeneSigs(tpm, geneset_name, genes, col_annot = NULL, geneset_name, variables = NULL, annotation_colors = NULL)
+# }
+```
+
+
+
+### Multiple Immune gene signatures
+
+```{r}
+scores <- perform_ssGSEA(tpm, list_of_genesets)
+names(scores) <- names(df)
+p2 <- plot_ssGSEA_heatmap(scores)
+
+cluster = cutree(p2$tree_col, k = 5)
+
+cluster = ifelse(cluster == 5, 3, cluster)
+
+clusters <- data.frame(
+  samples = names(tpm),
+  cluster = as.factor(cluster)
+)
+
+col_annot <- inner_join(col_annot %>% rownames_to_column(var = "pt"), clusters %>% rownames_to_column(var = "pt"), by = "pt") %>%
+  column_to_rownames(var = "pt") %>%
+  dplyr::select(-samples)
+
+annotation_colors$cluster = c("1" = "blue", "2" = "green", "3" = "red", "4" = "yellow")
+
+
+plot_ssGSEA_heatmap(scores, annots = col_annot, annot_colors = annotation_colors)
+
+```
+
+Comparing different immune molecules based on the 4 clusters. 
+
+```{r}
+tpm.l <- tpm %>%
+  rownames_to_column(var = "gene") %>%
+  pivot_longer(cols = -gene, names_to = "sample", values_to = "tpm")
+
+tpm.l <- tpm.l %>%
+  dplyr::inner_join(col_annot %>% rownames_to_column(var = "sample"), by = "sample")
+
+
+tpm.l %>%
+  dplyr::filter(gene %in% c("PDCD1", "CD274", "HAVCR2", "CXCL13", "IGHG1", "IGHA1", "FDCSP", "CCL19", "CCL21")) %>%
+  ggplot(aes(y = log2(tpm+1), x = gene, fill = cluster))+
+  geom_boxplot()+
+  geom_point(position = position_jitterdodge(jitter.width = 0.1))+
+  scale_fill_manual(values = c("1" = "blue", "2" = "green", "3" = "red", "4" = "yellow"))
+
+```
+
+
+
+```{r}
+# for (i in 1:length(list_of_genesets)) {
+# # for (i in 1:2) {
+#   geneset_name = names(list_of_genesets_TAMs)[i]
+# 
+#   genes <- list_of_genesets[[i]]
+#   print(i)
+#   runGeneSigs(tpm, geneset_name, genes, col_annot = NULL, geneset_name, variables = NULL, annotation_colors = NULL)
+# }
+```
+
+
+
+
+# Image data + QUantiseq
+
+```{r eval=FALSE}
+############ image data summarizes ############
+
+files <- list.files("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/48 patients images/all images together/")
+
+files <- data.frame(files = gsub(".dcm", "", files))
+files <- files %>%
+  separate(files, into = c("Pt id", "GeoJSON"), remove = F, sep = "_")
+
+
+temp <- read.csv("~/nhalo1/model-outputs-csv/009010af-7e27-4b08-bd4e-f8548f28c1d4.csv") %>%
+  `$`(prob_Lymphocytes) %>%
+  mean()
+
+list_files <- (list.files("~/nhalo1/model-outputs-csv/"))
+
+df <- data.frame(GeoJSON = character(), prob_Lymphocytes = numeric())
+
+
+for (file in list_files) {
+  temp <- read.csv(paste0("~/nhalo1/model-outputs-csv/", file))
+  p <- mean(temp$prob_Lymphocytes)
+  df <- rbind(df, data.frame(GeoJSON = gsub(".csv", "", file), prob_Lymphocytes = p))
+}
+
+
+wsinfer_scores <- inner_join(files, df, by = "GeoJSON")
+
+wsinfer_scores <- wsinfer_scores %>%
+  dplyr::group_by(`Pt id`) %>%
+  summarise(prob_Lymphocytes = mean(prob_Lymphocytes))
+
+write.csv(wsinfer_scores, file = "wsinfer_probability_Lymphocytes.csv")
+
+
+############ quantiseq vs wsinfer ############
+
+combined <- res_quantiseq %>%
+  pivot_longer(-cell_type, names_to = "sample", values_to = "fraction") %>%
+  separate(sample, into = c("sample", "to delete"), remove = F) %>%
+  dplyr::inner_join(wsinfer_scores, by = c("sample" = "Pt id"))
+
+
+combined %>%
+  dplyr::filter(cell_type == "T cell CD8+") %>%
+  dplyr::group_by(sample) %>%
+  mutate(immune = sum(fraction)) %>%
+  ungroup() %>%
+  ggplot(aes(y = fraction, x = prob_Lymphocytes))+
+  geom_point()+
+  geom_smooth(method = "lm")
+
+
+combined %>%
+  dplyr::filter(cell_type != "uncharacterized cell") %>%
+  dplyr::group_by(sample) %>%
+  mutate(immune = sum(fraction)) %>%
+  ungroup() %>%
+  ggplot(aes(y = immune, x = prob_Lymphocytes))+
+  geom_point()+
+  geom_smooth(method = "lm")
+
+
+############ adding notions of quality ############
+
+qual <- read.csv("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/viewer url and metadata/url_metadata_48pts.csv")
+
+qual <- qual %>%
+  dplyr::filter(Priority.of.analysis...3.high..2...medium..1...definitely.not != "same patient") %>%
+  dplyr::select(pt_id, Priority.of.analysis...3.high..2...medium..1...definitely.not) %>%
+  dplyr::rename(quality = "Priority.of.analysis...3.high..2...medium..1...definitely.not")
+
+combined %>%
+  inner_join(qual, by = c("sample" = "pt_id")) %>%
+  dplyr::filter(cell_type != "uncharacterized cell") %>%
+  dplyr::group_by(sample) %>%
+  mutate(immune = sum(fraction)) %>%
+  ungroup() %>% 
+  ggplot(aes(y = immune, x = prob_Lymphocytes, color = quality))+
+  geom_point()+
+  geom_smooth(method = "lm")
+```
+
+
