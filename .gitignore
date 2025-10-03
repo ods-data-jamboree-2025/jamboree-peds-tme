@@ -3,6 +3,14 @@
 .RData
 .Ruserdata
 
+# ignore files start with .
+.*
+
+# ignore rds files
+*.rds
 
 data/*
 !data/.gitkeep
+
+
+
