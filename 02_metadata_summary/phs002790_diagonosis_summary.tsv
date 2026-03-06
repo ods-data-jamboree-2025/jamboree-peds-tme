@@ -1,216 +1,113 @@
-diagnosis	count
-Medulloblastoma	32
-Ependymoma	19
-Rhabdomyosarcoma	13
-Embryonal rhabdomyosarcoma	9
-Small round blue cell tumor	7
-High grade glioma	5
-Myxopapillary ependymoma	4
-Choroid plexus papilloma	3
-Diffuse midline glioma	3
-Embryonal tumor	3
-Ganglioglioma	3
-Papillary Thyroid carcinoma	3
-Alveolar rhabdomyosarcoma	2
-Astroblastoma	2
-Atypical teratoid/rhabdoid tumor	2
-Diffuse midline glioma, H3K27-altered	2
-Embryonal Rhabdomyosarcoma	2
-Glial neoplasm	2
-Glioma	2
-High-grade malignant neoplasm	2
-High-grade neuroepithelial tumor	2
-Juvenile granulosa cell tumor	2
-Malignant neoplasm	2
-Medulloblastoma, CNS WHO grade 4	2
-Medulloblastoma, WHO grade 4	2
-Papillary thyroid carcinoma	2
-Retinoblastoma	2
-Supratentorial ependymoma	2
-A typical teratoid/rhabdoid tumor, WHO grave IV	1
-Adamantinomatous Craniopharyngioma	1
-Adenocarcinoma	1
-Adenoid cystic carcinoma	1
-Adrenal cortical carcinoma	1
-Adrenal cortical neoplasm	1
-Adrenal cortical tumor	1
-Alveolar soft part sarcoma	1
-Anaplastic ependymoma	1
-Anaplastic medulloblastoma WHO grade 4	1
-Atypical choroid plexus papilloma	1
-Atypical choroid plexus papilloma vs carcinoma	1
-Atypical meningioma	1
-Atypical meningioma, WHO grade 2	1
-Atypical mixed glioneuronal lesion, favor ganglioglioma	1
-Atypical teratoid-rhabdoid tumor	1
-Atypical teratoid-rhabdoid tumor, CNS WHO Grade 4	1
-Atypical teratoid/ rhabdoid tumor	1
-Atypical teratoid/ rhabdoid tumor (WHO grade 4)	1
-Atypical teratoid/rhabdoid tumor (AT/RT), WHO grade 4	1
-Atypical teratoid/Rhabdoid tumor (AT/RT), WHO Grade IV	1
-Atypical teratoid/rhabdoid tumor; CNS WHO grade 4	1
-Atypical teratoid/Rhaboid tumor	1
-Brain tumor with features most suggestive of ependymoma	1
-Cellular, pleomorphic neoplasm, favor glial	1
-Cerebellar tumor: High-grade, small blue round cell tumor	1
-Choroid plexus carcinoma	1
-Choroid plexus carcinoma CNS WHO grade 3	1
-Choroid plexus neoplasm, consistent with choroid plexus carcinoma CNS WHO grade 3	1
-Choroid Plexus Papilloma	1
-Choroid plexus papilloma with focal atypia	1
-Choroid plexus papilloma, CNS WHO grade 1	1
-Choroid plexus papilloma, WHO grade 1	1
-Compatible with myxopapillary ependymoma	1
-Consistent with Pineoblastoma, WHO Grade 4	1
-Craniopharyngioma	1
-Craniopharyngioma (WHO Grade I)	1
-Dermatofibrosarcoma protuberans with myxoid changes	1
-Desmoplastic infantile ganglioglioma	1
-Desmoplastic nodular medulloblastoma	1
-Desmoplastic/nodular medulloblastoma, CNS WHO grade 4	1
-Diffuse high-grade glioma, involving cerebral cortex and white matter	1
-Diffuse Midline Glioma	1
-Diffuse midline glioma, H3 K27-altered CNS WHO grade 4	1
-Diffuse midline glioma, H3 K27-altered, WHO grade 4	1
-Diffuse midline glioma, H3K27-altered (WHO grade 4)	1
-Diffuse midline glioma, H3K27M mutated by IHC, WHO grade IV	1
-Diffusely infiltrating glioma, consistent with diffuse pediatric type high grade glioma	1
-Dysembryoplastic neuroepithelial tumor (DNET)	1
-Embryonal malignancy, favor medulloblastoma	1
-Embryonal neoplasm with INI-1 loss by immunohistochemistry	1
-Embryonal tumor with epithelial differentiation	1
-Embryonal tumor with multilayered rosettes CNS WHO grade 4	1
-Endodermal cyst or metastatic tumor is epithelial origin	1
-Ependymoma-like lesion	1
-Ependymoma, favor myxopapillary subtype, WHO grade 2	1
-Ewing sarcoma	1
-Ewing Sarcoma	1
-Extrarenal rhabdoid tumor (malignant rhabdoid tumor)	1
-Follicular thyroid carcinoma with angioinvasion	1
-Fundic gastrointestinal stromal tumor	1
-Ganglioglioma with BRAF V600E immunoreactivity, CNS WHO grade 1	1
-Ganglioglioma, CNS WHO grade 1	1
-Ganglioglioma, CNS WHO Grade 1	1
-Gastrointestinal stromal tumor (GIST)	1
-Giant Cell Glioblastoma	1
-Giant cell rich tumor	1
-Glial neoplasm with ependymal features	1
-Glial versus glioneuronal tumor, favor ganglioglioma, CNS WHO grade 1	1
-Glioblastoma	1
-Glioma subependymal giant cell astrocytoma CNS WHO grade 1	1
-Glioneuronal tumor	1
-Grade II cellular ependymoma	1
-High grade central nervous system neoplasm favor embryonal	1
-High grade glial cell tumor	1
-High grade glioma, astrocytoma	1
-High grade glioma, WHO Grade 4	1
-High Grade malignant neoplasm	1
-High grade malignant neoplasm with anaplastic features	1
-High grade malignant neoplasm, favor high-grade glioma	1
-High grade mesenchymal neoplasm	1
-High grade neoplasm	1
-High-grade cellular malignant neoplasm	1
-High-grade diffuse midline glioma, histone H3 K27M altered, WHO grade IV	1
-High-grade glioma	1
-High-grade infiltrating glioma	1
-High-grade malignant tumor with divergent differentiation	1
-High-grade neoplasm	1
-High-grade neuroepithelial tumor, consistent with supratentorial ependymoma	1
-Histiocytic sarcoma	1
-Infant-type hemispheric glioma	1
-Infiltrating glial neoplasm	1
-Infiltrating high grade glioma NOS	1
-Inflammatory myofibroblastic tumor	1
-intradural extra medullary tumor Suggestive of ependymoma	1
-Intradural tumor with marked atypia c/w malignant lesion	1
-Involvement by desmoplastic small round cell tumor	1
-Juvenile-type granulosa cell tumor	1
-Lesional tissue present. Cannot rule out high grade neoplasm	1
-Low grade glial/glioneuronal tumor.	1
-Low grade glioma	1
-low grade neuroglial tumor	1
-Low grade primary CNS neoplasm	1
-Low-grade glial -neuronal tumor, favor ganglioglioma	1
-Low-grade glial/glioneuronal tumor	1
-Low-grade glioma	1
-Low-grade glioma, a pilocytic astrocytoma is favored	1
-Low-grade glioma, favor pilocytic astrocytoma, CNS WHO grade 1	1
-Malignant neoplasm, worrisome for high grade	1
-Malignant neuroepithelial neoplasm most suggestive of high grade astrocytoma	1
-Malignant neuroepithelial tumor, with morphology aligning with/ favoring a high grade glioma/ glioblastoma, CNS WHO Grade 4	1
-Malignant small blue cell tumor	1
-Malignant small blue cell tumor consistent with medulloblastoma	1
-Malignant spindle cell neoplasm, most compatible with Pleuropulmonary blastoma type 2 or 3	1
-Medulloblastoma CNS WHO grade 4	1
-Medulloblastoma, classic (Biphasic) histologic type, Non-SHH/Non-WNT molecular group, CNS WHO Grade 4	1
-Medulloblastoma, classic histologic type. non-WNT/non-SHH. CNS WHO grade 4	1
-Medulloblastoma, classic histology type, non-WNT/non-SHH molecular group	1
-Medulloblastoma, classic histology, CNS WHO grade 4	1
-Medulloblastoma, classic pattern, WHO grade IV	1
-Medulloblastoma, classic variant, WHO Grade 4	1
-Medulloblastoma, classic, non-WNT, WHO Grade 4	1
-Medulloblastoma, Desmoplastic/nodular histologic type	1
-Medulloblastoma, nodular/desmoplastic pattern, WHO Grade IV	1
-Medulloblastoma, Nodular/desmoplastic with anaplastic/large cell features, Non-WNT/Non-SHH; WHO Grade 4	1
-Medulloblastoma, SHH-activated and TP53-wildtype, Medulloblastoma with extensive nodularity (MBEN)	1
-Medulloblastoma, WHO Grade 4	1
-Medulloblastoma, with extensive nodularity	1
-Medulloblastoma, WNT-activated, WHO Grade 4	1
-Meningioma	1
-Meningothelial meningioma	1
-Mesenchymal chondrosarcoma	1
-Mesenchymal Neoplasm	1
-Metastatic carcinoma	1
-Metastatic rhabdomyosarcoma	1
-Morphologically aligns well with choroid plexus papilloma, CNS WHO Grade 1	1
-Most compatible with undifferentiated pleomorphic sarcoma	1
-Mucoepidermoid carcinoma low grade	1
-Multifocal papillary thyroid carcinoma, classic type	1
-Myxoid neoplasm	1
-Myxopapillary ependymoma, WHO Grade 2	1
-Nasopharyngeal carcinoma, nonkeratinizing	1
-Neurocytoma	1
-Neuroepithelial tumor favor high grade	1
-Papillary carcinoma	1
-Papillary lesion with atypical/high grade features	1
-Papillary tumor, favor low grade	1
-Pediatric type diffuse low-grade appearing glioma	1
-Pilocytic astrocytoma WHO 1	1
-Pineal parenchymal tumor of intermediate, differentiation, CNS WHO Grade 2	1
-Pineoblastoma	1
-Pleuropulmonary blastoma, type 1	1
-Possible medulloblastoma	1
-Posterior fossa ependymoma	1
-Posterior fossa ependymoma, CNS WHO grade 3; favor posterior fossa group A (PFA) ependymoma	1
-Posterior fossa ependymoma, NOS, with increased proliferative index	1
-Posterior fossa group A (PFA) ependymoma, CNS WHO grade 3	1
-Probable glial neoplasm with prominent microcalcifications	1
-Residual high-grade glioneuronal tumor	1
-Rhabdomyosarcoma with alveolar features	1
-Rhabdomyosarcoma, consistent with alveolar subtype	1
-Rhabdomyosarcoma, FOXO1 fusion negative; suggestive of embryonal sarcoma with a primitive phenotype	1
-Right frontal lobe tumor	1
-Round cell sarcoma	1
-Sarcoma	1
-Sarcoma with aberrant BCOR expression	1
-Schwannoma, CNS Who grade 1	1
-Schwannoma, CNS WHO grade 1	1
-Small blue cell tumor. Medulloblastoma most likely.	1
-Small round blue cell tumor, consistent INI-1/SMARCB1 mutated sarcoma	1
-Small round cell tumor	1
-Small round cell tumor, compatible with medulloblastoma	1
-SMARCB1-deficient undifferentiated round cell sarcoma	1
-Spinal ependymoma, WHO grade 2	1
-Spindle cell neoplasm	1
-Spindle cell rhabdomyosaroma	1
-Spindle cell sarcoma	1
-Spindle cell/sclerosing rhabdomyosarcoma	1
-Supratentorial Ependymoma	1
-Supratentorial Ependymoma CNS WHO grade 3	1
-Synovial sarcoma	1
-Synovial sarcoma, monophasic type	1
-Undifferentiated malignant tumor with round, blue cells, morphological appearance and immunohistochemical study is consistent with rhabdomyosarcoma	1
-Undifferentiated round cell sarcoma	1
-Undifferentiated small round cell sarcoma	1
-Well to moderately differentiated colonic adenocarcinoma	1
-well-differentiated thyroid carcinoma	1
+diagnosis	set2	set1	Total
+Medulloblastoma, NOS	54	42	96
+Glioma, malignant	33	25	58
+Neoplasm, uncertain whether benign or malignant	20	17	37
+Ependymoma, NOS	14	22	36
+Neoplasm, malignant	17	16	33
+Embryonal rhabdomyosarcoma, NOS	9	17	26
+Ganglioglioma, NOS	10	9	19
+Atypical teratoid/rhabdoid tumor	9	9	18
+Rhabdomyosarcoma, NOS	8	10	18
+Medulloblastoma	8	7	15
+Alveolar rhabdomyosarcoma	9	4	13
+Sarcoma, NOS	4	6	10
+Choroid plexus papilloma, NOS	5	4	9
+Myxopapillary ependymoma	1	8	9
+Papillary carcinoma, NOS	1	8	9
+Dysembryoplastic neuroepithelial tumor	6	2	8
+High-Grade Glioma	5	3	8
+Adrenal cortical carcinoma	4	3	7
+Astrocytoma, NOS	4	3	7
+Ependymoma	3	4	7
+Meningioma, NOS	5	2	7
+Carcinoma, NOS	2	4	6
+Undifferentiated sarcoma	2	4	6
+Choroid plexus papilloma	2	3	5
+Desmoplastic nodular medulloblastoma	1	4	5
+Desmoplastic small round cell tumor	4	1	5
+Ependymoma, anaplastic	3	2	5
+Glioneuronal and neuronal tumors	2	3	5
+Medulloblastoma, non-WNT/non-SHH	3	2	5
+Carcinoma, metastatic, NOS	4	0	4
+Choroid Plexus tumors	1	3	4
+Choroid plexus carcinoma	1	3	4
+Medulloblastoma, Group 4	2	2	4
+Primitive Neuroectodermal Tumor	3	1	4
+ATRT-SHH	1	2	3
+Aggressive fibromatosis	3	0	3
+Atypical choroid plexus papilloma	1	2	3
+Glioblastoma, NOS	1	2	3
+Glioneuronal and neuronal tumors, NOS or NEC	2	1	3
+Granulosa cell tumor, juvenile	0	3	3
+Hemangioblastoma	2	1	3
+Myofibroblastic tumor, NOS	2	1	3
+Other	2	1	3
+Pleuropulmonary blastoma	1	2	3
+Retinoblastoma, NOS	1	2	3
+Unknown, to be completed later	0	3	3
+Adenocarcinoma, NOS	0	2	2
+Alveolar soft part sarcoma	1	1	2
+Astroblastoma	0	2	2
+Atypical Meningioma	1	1	2
+Dermatofibrosarcoma protuberans, NOS	1	1	2
+Diffuse midline glioma, H3 K27-altered	0	2	2
+Embryonal tumor with multilayered rosettes, C19MC altered	1	1	2
+Epithelioid sarcoma, NOS	1	1	2
+Ewing sarcoma	0	2	2
+Gastrointestinal stromal tumor, NOS	0	2	2
+Infantile fibrosarcoma	2	0	2
+Large cell medulloblastoma	1	1	2
+Malignant tumor, spindle cell type	2	0	2
+Meningioma	1	1	2
+Neoplasm, benign	0	2	2
+Neuroblastoma, NOS	1	1	2
+Oligoastrocytoma, NOS	2	0	2
+Other CNS Embryonal tumors	1	1	2
+Pineoblastoma	1	1	2
+Pleomorphic xanthoastrocytoma	1	1	2
+Posterior fossa ependymoma, group PFA	1	1	2
+Spindle cell rhabdomyosarcoma	1	1	2
+Supratentorial ependymoma	1	1	2
+Synovial sarcoma, spindle cell	1	1	2
+Tumor cells, malignant	0	2	2
+Tumor cells, uncertain whether benign or malignant	1	1	2
+ATRT, NOS or NEC	1	0	1
+ATRT-MYC	0	1	1
+ATRT-TYR	0	1	1
+Adamantinomatous craniopharyngioma	0	1	1
+Adenoid cystic carcinoma	0	1	1
+Angiomatoid fibrous histiocytoma	1	0	1
+Astroblastoma, MN1-altered	0	1	1
+CNS Germ Cell Tumors	1	0	1
+CNS Sarcoma	0	1	1
+CNS embryonal tumor, NOS or NEC	1	0	1
+Clear cell meningioma	1	0	1
+Craniopharyngioma	1	0	1
+Desmoplastic infantile astrocytoma	0	1	1
+Diffuse hemispheric glioma, H3 G34-mutant	1	0	1
+Diffuse pediatric-type high-grade glioma, H3-wildtype and IDH-wildtype	1	0	1
+Extraventricular neurocytoma	0	1	1
+Ganglioglioma	1	0	1
+Giant cell glioblastoma	0	1	1
+Giant cell tumor of soft parts, NOS	0	1	1
+High-grade glioma, NOS or NEC	1	0	1
+Infant-type hemispheric glioma	0	1	1
+Malignant peripheral nerve sheath tumor	1	0	1
+Malignant tumor, small cell type	1	0	1
+Medulloblastoma, NOS or NEC	0	1	1
+Meningioma, malignant	1	0	1
+Mesenchymal chondrosarcoma	0	1	1
+Neoplasm, metastatic	0	1	1
+Oligodendroglioma, IDH-mutant, and 1p/19q-codeleted	1	0	1
+Other CNS tumor, NOS or NEC	1	0	1
+Pilocytic astrocytoma	1	0	1
+Pinealoma	0	1	1
+Pituitary adenoma, NOS	1	0	1
+Plasmacytoma, extramedullary	0	1	1
+Rhabdomyoma, NOS	0	1	1
+Schwannoma	0	1	1
+Schwannoma, NOS	0	1	1
+Soft tissue tumor, benign	1	0	1
+Supratentorial ependymoma, ZFTA fusion-positive	1	0	1
+Synovial sarcoma, NOS	0	1	1
+Total	316	323	639

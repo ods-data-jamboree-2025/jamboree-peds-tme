@@ -1,0 +1,20 @@
+Female	Male	Total
+White	144	176	320
+Hispanic or Latino;White	34	32	66
+Black or African American	22	41	63
+Not Reported;White	16	19	35
+Not Reported	14	14	28
+Asian	9	18	27
+Unknown	10	12	22
+Unknown;White	9	11	20
+Hispanic or Latino;Not Reported	10	8	18
+Hispanic or Latino;Unknown	8	7	15
+Black or African American;Hispanic or Latino	4	4	8
+American Indian or Alaska Native	1	4	5
+Black or African American;Not Reported	1	3	4
+American Indian or Alaska Native;Hispanic or Latino	0	2	2
+Asian;Hispanic or Latino	1	1	2
+Not Reported;Unknown	2	0	2
+Asian;Unknown	1	0	1
+Black or African American;Unknown	0	1	1
+Total	286	353	639
