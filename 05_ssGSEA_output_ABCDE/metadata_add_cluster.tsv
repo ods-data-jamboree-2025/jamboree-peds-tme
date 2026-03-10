@@ -1,0 +1,117 @@
+participant	participant_diagnosis	diagnosis	sample_id	age_at_diagnosis_participant	anatomic_site	fixation_method	Sample	cluster
+PBBTYW	Synovial Sarcoma	Synovial_Sarcoma	0E8EVX	5547	Connective, subcutaneous and other soft tissues of upper limb and shoulder	NA	PBBTYW_0E8EVX	A
+PBCSCC	Undifferentiated pleomorphic sarcoma	Undifferentiated_pleomorphic_sarcoma	0E7M67	4860	Short bones of lower limb and associated joints	OCT	PBCSCC_0E7M67	B
+PBCIKU	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M3T	2405	Nasopharynx, NOS	OCT	PBCIKU_0E7M3T	B
+PBCBNI	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8EZ1	4071	Connective, subcutaneous and other soft tissues of upper limb and shoulder	NA	PBCBNI_0E8EZ1	B
+PBCCDC	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M0J	1676	Bladder, NOS	OCT	PBCCDC_0E7M0J	B
+PBCPJI	Ewing sarcoma	Ewing_sarcoma	0E7M5O	6401	Connective, subcutaneous and other soft tissues, NOS	OCT	PBCPJI_0E7M5O	A
+PBBYHH	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8EXX	2740	Connective, subcutaneous and other soft tissues of upper limb and shoulder	NA	PBBYHH_0E8EXX	B
+PBCPDR	Nodular fasciitis	Nodular_fasciitis	0E7M5N	1554	Connective, subcutaneous and other soft tissues of trunk, NOS	NA	PBCPDR_0E7M5N	D
+PBCBYG	Angiomatoid fibrous histiocytoma	Angiomatoid_fibrous_histiocytoma	0E8EZ5	2958	Connective, subcutaneous and other soft tissues of lower limb and hip	NA	PBCBYG_0E8EZ5	E
+PBCDSP	Inflammatory myofibroblastic tumor	Inflammatory_myofibroblastic_tumor	0E8EZK	216	Connective, subcutaneous and other soft tissues, NOS	NA	PBCDSP_0E8EZK	E
+PBBRBS	Desmoplastic Small Round Cell Tumor	Desmoplastic_Small_Round_Cell_Tumor	0E8EUX	5166	Pelvis, NOS	NA	PBBRBS_0E8EUX	A
+PBCDNW	Mesenchymal chondrosarcoma	Mesenchymal_chondrosarcoma	0E7M0Y	6193	Pelvic bones, sacrum, coccyx and associated joints	NA	PBCDNW_0E7M0Y	A
+PBBNBW	Epithelioid sarcoma	Epithelioid_sarcoma	0E7LX9	3395	Upper limb, NOS	OCT	PBBNBW_0E7LX9	D
+PBCSXC	Rhabdomyosarcoma, NOS	Rhabdomyosarcoma_NOS	0E7M6J	1918	Connective, subcutaneous and other soft tissues of head, face, and neck (excludes connective tissue of orbit C69.6 and nasal cartilage C30.0)	OCT	PBCSXC_0E7M6J	A
+PBCGZG	Kinase altered spindle cell tumor	Kinase_altered_spindle_cell_tumor	0E8F15	174	Skin, NOS (excludes skin of labia majora C51.0, skin of vulva C51.9, skin of penis C60.9 and skin of scrotum C63.2)	NA	PBCGZG_0E8F15	D
+PBBWBL	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LYT	2701	Eye, NOS	OCT	PBBWBL_0E7LYT	B
+PBCLNX	Desmoid fibromatosis	Desmoid_fibromatosis	0E8F2D	3603	Connective, subcutaneous and other soft tissues of trunk, NOS	NA	PBCLNX_0E8F2D	C
+PBBRKB	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LXO	1448	Scrotum, NOS	OCT	PBBRKB_0E7LXO	B
+PBCAEG	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EYH	3977	Head, face or neck, NOS	NA	PBCAEG_0E8EYH	B
+PBCEPG	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E7M1B	7057	Lower limb, NOS	OCT	PBCEPG_0E7M1B	B
+PBCLME	Desmoid fibromatosis	Desmoid_fibromatosis	0E8F2C	6127	Connective, subcutaneous and other soft tissues of thorax (excludes thymus C37.9, heart and mediastinum C38._)	NA	PBCLME_0E8F2C	A
+PBBUDW	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LY7	1691	Bones of skull and face and associated joints (excludes mandible C41.1)	NA	PBBUDW_0E7LY7	A
+PBCIAA	Desmoplastic Small Round Cell Tumor	Desmoplastic_Small_Round_Cell_Tumor	0E7M3M	5068	Abdomen, NOS	OCT	PBCIAA_0E7M3M	E
+PBBLGF	Undifferentiated spindle cell sarcoma	Undifferentiated_spindle_cell_sarcoma	0E8EUD	6081	Posterior mediastinum	NA	PBBLGF_0E8EUD	B
+PBBVMB	Desmoplastic Small Round Cell Tumor	Desmoplastic_Small_Round_Cell_Tumor	0E8EX1	3546	Abdomen, NOS	NA	PBBVMB_0E8EX1	B
+PBBKTB	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LWW	3286	Orbit, NOS	OCT	PBBKTB_0E7LWW	A
+PBCSMV	Pseudomyogenic hemangioendothelioma	Pseudomyogenic_hemangioendothelioma	0E8F3W	3967	Head, face or neck, NOS	NA	PBCSMV_0E8F3W	D
+PBCLJT	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M4Q	2063	Orbit, NOS	OCT	PBCLJT_0E7M4Q	B
+PBCBNA	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EZ0	1392	Liver	NA	PBCBNA_0E8EZ0	A
+PBCIGF	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M3P	985	Connective, subcutaneous and other soft tissues of pelvis	OCT	PBCIGF_0E7M3P	A
+PBCDUV	Epithelioid sarcoma	Epithelioid_sarcoma	0E7M10	170	Pelvis, NOS	OCT	PBCDUV_0E7M10	B
+PBCJIR	Alveolar soft part sarcoma	Alveolar_soft_part_sarcoma	0E8F1Q	410	Orbit, NOS	NA	PBCJIR_0E8F1Q	D
+PBCRCZ	Synovial Sarcoma	Synovial_Sarcoma	0E7M5Y	4990	Connective, subcutaneous and other soft tissues, NOS	OCT	PBCRCZ_0E7M5Y	C
+PBBVGX	NUTM1-rearranged sarcoma	NUTM1_rearranged_sarcoma	0E8EWC	5366	Ovary	NA	PBBVGX_0E8EWC	A
+PBCTCH	Cellular myofibroma, SRF fusion	Cellular_myofibroma_SRF_fusion	0E8F40	1810	Connective, subcutaneous and other soft tissues of trunk, NOS	NA	PBCTCH_0E8F40	D
+PBCPZX	Desmoplastic Small Round Cell Tumor	Desmoplastic_Small_Round_Cell_Tumor	0E8F3D	3590	Abdomen, NOS	NA	PBCPZX_0E8F3D	A
+PBCCCI	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M0H	6410	Scrotum, NOS	OCT	PBCCCI_0E7M0H	D
+PBCRMJ	Desmoplastic Small Round Cell Tumor	Desmoplastic_Small_Round_Cell_Tumor	0E8F3L	7115	Liver	NA	PBCRMJ_0E8F3L	C
+PBCSXL	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E7M6K	6148	Pelvis, NOS	OCT	PBCSXL_0E7M6K	A
+PBCNMN	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8F2Y	3764	Nasopharynx, NOS	NA	PBCNMN_0E8F2Y	A
+PBBSLV	Inflammatory myofibroblastic tumor	Inflammatory_myofibroblastic_tumor	0E8EVB	2358	Abdomen, NOS	NA	PBBSLV_0E8EVB	E
+PBCLXD	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M4W	5396	Connective, subcutaneous and other soft tissues of pelvis	OCT	PBCLXD_0E7M4W	B
+PBBVEH	CIC-rearranged sarcoma	CIC_rearranged_sarcoma	0E7LYM	4968	Connective, subcutaneous and other soft tissues of trunk, NOS	OCT	PBBVEH_0E7LYM	B
+PBBUFR	Undifferentiated round cell sarcoma	Undifferentiated_round_cell_sarcoma	0E8EW4	1548	Adrenal gland, NOS	NA	PBBUFR_0E8EW4	B
+PBBVPK	Dermatofibrosarcoma protuberans	Dermatofibrosarcoma_protuberans	0E8EX2	5744	Connective, subcutaneous and other soft tissues of trunk, NOS	NA	PBBVPK_0E8EX2	C
+PBBWJH	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EXF	2494	Connective, subcutaneous and other soft tissues, NOS	NA	PBBWJH_0E8EXF	A
+PBBRZV	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EV6	1237	Bone, NOS	NA	PBBRZV_0E8EV6	B
+PBCEXH	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E7M1E	4533	Upper limb, NOS	OCT	PBCEXH_0E7M1E	A
+PBBNIR	Myoepithelial tumor of bone/soft tissue	Myoepithelial_tumor_of_bone_soft_tissue	0E8EUO	352	Brain, NOS	NA	PBBNIR_0E8EUO	A
+PBCTRN	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8F44	437	Nasal cavity (excludes nose, NOS C76.0)	NA	PBCTRN_0E8F44	A
+PBCJKF	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M46	867	Abdomen, NOS	NA	PBCJKF_0E7M46	B
+PBCDLM	Kinase altered spindle cell tumor	Kinase_altered_spindle_cell_tumor	0E8EZF	99	Connective, subcutaneous and other soft tissues of lower limb and hip	NA	PBCDLM_0E8EZF	D
+PBCRNM	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8F3M	545	Lower limb, NOS	NA	PBCRNM_0E8F3M	A
+PBBXAU	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LZA	982	Testis, NOS	OCT	PBBXAU_0E7LZA	A
+PBBTDD	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LY0	4168	Pelvis, NOS	OCT	PBBTDD_0E7LY0	B
+PBBSSV	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EVG	5498	Descended testis	NA	PBBSSV_0E8EVG	D
+PBCADN	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M02	1120	Urachus	OCT	PBCADN_0E7M02	B
+PBBSUN	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8EVI	867	Lower limb, NOS	NA	PBBSUN_0E8EVI	A
+PBBZFA	Desmoplastic Small Round Cell Tumor	Desmoplastic_Small_Round_Cell_Tumor	0E8EY8	4496	Liver	NA	PBBZFA_0E8EY8	A
+PBBTNU	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EVN	6078	Testis, NOS	NA	PBBTNU_0E8EVN	A
+PBCDPB	Spindle cell sclerosing rhabdomyosarcoma, MYOD1	Spindle_cell_sclerosing_rhabdomyosarcoma_MYOD1	0E8EZG	5456	Head, face or neck, NOS	NA	PBCDPB_0E8EZG	D
+PBBVSH	Rhabdomyosarcoma, NOS	Rhabdomyosarcoma_NOS	0E8EX4	351	Connective, subcutaneous and other soft tissues, NOS	NA	PBBVSH_0E8EX4	A
+PBCPWW	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8F3B	5009	Testis, NOS	NA	PBCPWW_0E8F3B	D
+PBBUZK	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LYI	1875	Head, face or neck, NOS	OCT	PBBUZK_0E7LYI	A
+PBCJNH	Spindle cell sarcoma	Spindle_cell_sarcoma	0E7M4A	6435	Brain, NOS	OCT	PBCJNH_0E7M4A	D
+PBCENX	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E7M1A	315	Nasal cavity (excludes nose, NOS C76.0)	OCT	PBCENX_0E7M1A	A
+PBCJLZ	CIC-rearranged sarcoma	CIC_rearranged_sarcoma	0E7M47	4838	Lower limb, NOS	OCT	PBCJLZ_0E7M47	B
+PBBXMW	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LZG	1029	Connective, subcutaneous and other soft tissues of pelvis	OCT	PBBXMW_0E7LZG	A
+PBCAJH	CIC-rearranged sarcoma	CIC_rearranged_sarcoma	0E7M04	3128	Connective, subcutaneous and other soft tissues of thorax (excludes thymus C37.9, heart and mediastinum C38._)	OCT	PBCAJH_0E7M04	A
+PBCMBU	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E7M53	6201	Pleura, NOS	FFPE	PBCMBU_0E7M53	A
+PBBVTK	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LYR	1770	Testis, NOS	FFPE	PBBVTK_0E7LYR	A
+PBCFKK	CIC-rearranged sarcoma	CIC_rearranged_sarcoma	0E7M1Q	2308	Retroperitoneum	OCT	PBCFKK_0E7M1Q	B
+PBCRYJ	Inflammatory myofibroblastic tumor	Inflammatory_myofibroblastic_tumor	0E7M65	4031	Abdomen, NOS	OCT	PBCRYJ_0E7M65	E
+PBCFGT	Synovial Sarcoma	Synovial_Sarcoma	0E7M1M	5081	Connective, subcutaneous and other soft tissues of abdomen	OCT	PBCFGT_0E7M1M	A
+PBBRZB	Desmoid fibromatosis	Desmoid_fibromatosis	0E8EV5	5503	Connective, subcutaneous and other soft tissues of thorax (excludes thymus C37.9, heart and mediastinum C38._)	NA	PBBRZB_0E8EV5	C
+PBBNEE	Undifferentiated pleomorphic sarcoma	Undifferentiated_pleomorphic_sarcoma	0E8EUN	5199	Connective, subcutaneous and other soft tissues of trunk, NOS	NA	PBBNEE_0E8EUN	B
+PBCSHW	BCOR-altered sarcoma	BCOR_altered_sarcoma	0E7M69	5221	Short bones of lower limb and associated joints	NA	PBCSHW_0E7M69	A
+PBBUHB	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LYA	157	Testis, NOS	OCT	PBBUHB_0E7LYA	A
+PBCMKS	Desmoplastic Small Round Cell Tumor	Desmoplastic_Small_Round_Cell_Tumor	0E8F2K	6081	Connective, subcutaneous and other soft tissues, NOS	NA	PBCMKS_0E8F2K	B
+PBBXEP	Alveolar soft part sarcoma	Alveolar_soft_part_sarcoma	0E7LZB	4836	Connective, subcutaneous and other soft tissues of lower limb and hip	OCT	PBBXEP_0E7LZB	D
+PBBYUD	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EY0	3242	Nasopharynx, NOS	NA	PBBYUD_0E8EY0	A
+PBBUKA	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8EW6	1204	Connective, subcutaneous and other soft tissues of head, face, and neck (excludes connective tissue of orbit C69.6 and nasal cartilage C30.0)	NA	PBBUKA_0E8EW6	A
+PBCGLF	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8F0Y	6375	Connective, subcutaneous and other soft tissues of upper limb and shoulder	NA	PBCGLF_0E8F0Y	A
+PBCIPG	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M3V	3344	Pelvis, NOS	OCT	PBCIPG_0E7M3V	A
+PBCPVC	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8F38	5441	Mediastinum, NOS	NA	PBCPVC_0E8F38	A
+PBCEKM	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8F0E	1036	Mandible	NA	PBCEKM_0E8F0E	B
+PBBLXS	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LX3	2279	Abdomen, NOS	OCT	PBBLXS_0E7LX3	A
+PBBSVB	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8EVJ	5548	Connective, subcutaneous and other soft tissues of pelvis	NA	PBBSVB_0E8EVJ	A
+PBCRCF	Spindle cell sclerosing rhabdomyosarcoma, MYOD1	Spindle_cell_sclerosing_rhabdomyosarcoma_MYOD1	0E7M5W	3938	Connective, subcutaneous and other soft tissues of thorax (excludes thymus C37.9, heart and mediastinum C38._)	OCT	PBCRCF_0E7M5W	A
+PBCNAX	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8F2R	5908	Connective, subcutaneous and other soft tissues, NOS	NA	PBCNAX_0E8F2R	B
+PBBWBP	Small round blue cell tumor	Small_round_blue_cell_tumor	0E7LYU	4651	Abdomen, NOS	NA	PBBWBP_0E7LYU	A
+PBBXKW	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7LZE	3207	Nasopharynx, NOS	OCT	PBBXKW_0E7LZE	E
+PBBNEP	BCOR-altered sarcoma	BCOR_altered_sarcoma	0E7LXA	6361	Other ill-defined sites	OCT	PBBNEP_0E7LXA	A
+PBCRZN	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M66	1496	Nasopharynx, NOS	NA	PBCRZN_0E7M66	A
+PBCFFY	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M1K	1620	Retroperitoneum	OCT	PBCFFY_0E7M1K	B
+PBBYIT	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E7LZO	5314	Connective, subcutaneous and other soft tissues of upper limb and shoulder	OCT	PBBYIT_0E7LZO	B
+PBCPMN	CIC-rearranged sarcoma	CIC_rearranged_sarcoma	0E7M5S	5926	Connective, subcutaneous and other soft tissues of thorax (excludes thymus C37.9, heart and mediastinum C38._)	OCT	PBCPMN_0E7M5S	B
+PBBRAH	Malignant rhabdoid tumor	Malignant_rhabdoid_tumor	0E7LXM	569	Lower limb, NOS	FFPE	PBBRAH_0E7LXM	D
+PBCHTC	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8F1B	4338	Testis, NOS	NA	PBCHTC_0E8F1B	D
+PBCRZI	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8F3Q	763	Tongue, NOS	NA	PBCRZI_0E8F3Q	D
+PBCDRK	Desmoid fibromatosis	Desmoid_fibromatosis	0E8EZI	6230	Connective, subcutaneous and other soft tissues of abdomen	NA	PBCDRK_0E8EZI	D
+PBCPKE	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8F35	588	Labium majus	NA	PBCPKE_0E8F35	A
+PBBYYH	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EY3	693	Connective, subcutaneous and other soft tissues, NOS	NA	PBBYYH_0E8EY3	A
+PBCHZW	Dermatofibrosarcoma protuberans	Dermatofibrosarcoma_protuberans	0E7M3L	920	Lower limb, NOS	OCT	PBCHZW_0E7M3L	B
+PBCKHM	Rhabdomyosarcoma, NOS	Rhabdomyosarcoma_NOS	0E7M4E	1064	Connective, subcutaneous and other soft tissues of lower limb and hip	OCT	PBCKHM_0E7M4E	B
+PBCDSX	Rhabdomyosarcoma, NOS	Rhabdomyosarcoma_NOS	0E8EZL	1979	Mandible	NA	PBCDSX_0E8EZL	B
+PBCDPG	Epithelioid sarcoma	Epithelioid_sarcoma	0E8EZH	7123	Connective, subcutaneous and other soft tissues of lower limb and hip	NA	PBCDPG_0E8EZH	E
+PBCSIT	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E7M6A	4448	Kidney, NOS	NA	PBCSIT_0E7M6A	B
+PBBSRF	Embryonal rhabdomyosarcoma	Embryonal_rhabdomyosarcoma	0E8EVE	1182	Pelvis, NOS	NA	PBBSRF_0E8EVE	B
+PBCAMH	Gastrointestinal stromal tumor	Gastrointestinal_stromal_tumor	0E7M05	5780	Abdomen, NOS	NA	PBCAMH_0E7M05	C
+PBBWXT	Gastrointestinal stromal tumor	Gastrointestinal_stromal_tumor	0E7LZ8	6433	Stomach, NOS	NA	PBBWXT_0E7LZ8	C
+PBCGWZ	Fusion positive FOXO1 rhabdomyosarcoma	Fusion_positive_FOXO1_rhabdomyosarcoma	0E8F13	3074	Abdomen, NOS	NA	PBCGWZ_0E8F13	A
+PBBYHF	Infantile fibrosarcoma	Infantile_fibrosarcoma	0E8EXW	134	Connective, subcutaneous and other soft tissues, NOS	NA	PBBYHF_0E8EXW	C
+PBCSNH	Ewing sarcoma	Ewing_sarcoma	0E7M6D	5784	Lower lobe, lung	NA	PBCSNH_0E7M6D	A
+PBBSRE	Spindle cell sarcoma with MGA::NUTM1	Spindle_cell_sarcoma_with_MGA_NUTM1	0E8EVD	3935	Lung, NOS	NA	PBBSRE_0E8EVD	B
+PBCGRJ	Rhabdomyosarcoma, NOS	Rhabdomyosarcoma_NOS	0E7M33	5164	Cervix uteri	OCT	PBCGRJ_0E7M33	A
