@@ -1,0 +1,111 @@
+---
+title: "NCI-MCI wsinfer"
+author: "Aditya"
+date: now
+execute: 
+  eval: false
+---
+
+# Download the images
+
+I first created a folder dedicated for the nci-mci project, in which I created a folder called images. And downloaded the images to this folder. The imags by default get downloaded to ccdi-mci sub-folder
+
+```bash
+
+cd /projects/sarc-immuno/
+mkdir nci-mci nci-mci/images
+cd nci-mci/images
+
+idc download 2026-02-23_IDC_sarcomas_all_manifest.csv
+```
+
+The directory structure is as follows:
+
+- nci-mci/images (main folder)
+    - ccdi_mci
+      -PBxxx
+        - aaa
+          - bbb
+            - 1.dcm
+            - 2.dcm 
+            - 3.dcm
+
+For a few patients there are multiple aaa/bbb directories corresponding to the different slides from the same patient. 
+
+For wsinfer, it needs to the folder containing the images. So, in this case, it needs the path till bbb, which contains the .dcm files.
+
+But this will be 
+
+Previously, I had copy-pasted the individual .dcm images to a common folder then running the wsinfer on the whole script. This time, I will run it on individual images (each folder containing)
+
+There are 3442 .dcm images in 732 image folders from 705 patients. 
+
+So, I will be running the wsinfer script 732 times, each of these folders containing the .dcm images.
+
+```bash
+# line to find all the .dcm images and their whole path - this will save till bbb/
+find . type f -name *.dcm -exec dirname {}; | sort -u > list_of_wsinfer_dir.txt
+
+# line to save all the image - all including the dcm images
+find . type f -name *.dcm > list_of_dcm_images_and_patientID.txt
+```
+
+I then will run the wsinfer script on batches of 10 folders (~50 images) based on the sweet spot of getting the place in line by slurm (more images and the hours needed are too much, less images, and the number of scripts is too much)
+
+script_generator.sh
+Change the stop of the last script: the last line to 732. 
+
+```bash
+#!/usr/bin/env bash
+
+start=0
+end=733
+step=10
+
+for((i=$start; i<$end; i+=$step)); do
+        echo $start
+        j=$((i + step - 1))
+        script_name="wsinfer_${i}_${j}.sh"
+        cat > "$script_name" <<EOF
+#!/usr/bin/env bash
+#SBATCH -p gpu
+#SBATCH -n 10
+#SBATCH --mem=10G
+#SBATCH --gres=gpu:4
+#SBATCH -t 8:00:00
+#SBATCH --account=sarc-immuno
+
+sed -n '${i},${j}p' list_of_wsinfer_dir.txt | while read -r line ; do
+wsinfer run \\
+--wsi-dir "\$line" \\
+--results-dir "./wsinfer_results" \\
+--model pancancer-lymphocytes-inceptionv4.tcga \\
+--batch-size 128 \\
+--num-workers 8
+done
+EOF
+
+chmod +x "$script_name"
+echo "Created $script_name"
+done
+```
+
+I was actually making about 100-200 scripts by playing with the start, stop so as not to overwhelm.
+
+I then put exported all these scripts to the scripts_to_run.txt file. 
+I made multiple such files whose name appendix contained the folder number start and stop.
+
+```bash
+ls wsinfer_*.sh > scripts_to_run.txt
+```
+
+And then finally,
+
+```bash
+srun --pty /bin/bash
+
+for script in $(cat scripts_to_run.txt); do
+  sbatch $script
+done
+```
+This would deploy all these scripts on the cluster for running. 

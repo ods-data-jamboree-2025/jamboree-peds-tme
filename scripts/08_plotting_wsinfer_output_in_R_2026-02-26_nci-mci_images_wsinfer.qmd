@@ -1,0 +1,125 @@
+---
+title: "2026-02-26 nci-mci images wsinfer"
+author: "aditya"
+format: html
+---
+
+```{r}
+rm(list = ls())
+library(tidyverse)
+library(grid)
+```
+
+# 
+
+This all_images would contain patient-series-csv together.
+
+```{r}
+all_images <- read.delim("/projects/sarc-immuno/nci-mci/images/list_of_dcm_images_and_patientID.txt", header = F) %>% 
+  tidyr::separate(col=V1, into = c("dot", "ccdi_mci", "patient", "case_number", "SeriesInstanceUID", "dcm"), sep = "/") %>% 
+  dplyr::mutate(geojson = gsub(".dcm", ".csv", dcm))
+
+# all_images <- all_images %>%
+#   dplyr::group_by(SeriesInstanceUID) %>%
+#   summarise(n = n()) %>%
+#   filter(n > 1)
+
+unique_uid <- all_images %>%
+  group_by(SeriesInstanceUID) %>% 
+  dplyr::slice_head(n = 1)
+
+
+```
+
+
+# 
+
+```{r}
+metadata <- read.csv("/projects/sarc-immuno/nci-mci/idc_client_index.csv")
+
+combined <- inner_join(unique_uid %>% 
+                         dplyr::mutate(SeriesInstanceUID2 = gsub("SM_", "", SeriesInstanceUID)), metadata, by = c("SeriesInstanceUID2" = "SeriesInstanceUID"))
+
+combined <- combined %>% 
+  dplyr::rename(diagnosis = "admittingDiagnosis_CodeMeaning",
+                location = "primaryAnatomicStructure_CodeMeaning",
+                fixative = "tissueFixative_CodeMeaning") %>% 
+  dplyr::mutate(geojson_path = paste0("/projects/sarc-immuno/nci-mci/images/wsinfer_results/model-outputs-csv/", geojson)) %>% 
+  dplyr::select(case_number, SeriesInstanceUID2, patient, geojson_path, fixative, diagnosis, location)
+
+
+combined <- combined %>% 
+  dplyr::arrange(diagnosis, fixative, location)
+
+
+```
+
+```{r}
+unique(combined$fixative)
+unique(combined$diagnosis)
+unique(combined$location)
+table(combined$diagnosis) %>% as.data.frame() %>% dplyr::arrange(desc(Freq))
+```
+
+
+
+
+
+
+```{r}
+pts117 <- read_tsv("./phs002790_117_combine_diagnosis.tsv") %>% 
+  dplyr::pull(participant)
+
+main117 <- combined %>% dplyr::filter(patient %in% pts117)
+
+main117 <- main117 %>% 
+  dplyr::arrange(fixative, diagnosis, location)
+
+list_of_pdfs <- list(main117)
+
+names(list_of_pdfs) <- c("main117")
+
+
+for (i in c(1)) {
+  
+  df <- list_of_pdfs[[i]]
+  cat(names(list_of_pdfs)[i], "\n")
+  
+  list_of_csv <- lapply(df$geojson_path, function(x) {
+    return(read.csv(x))
+  })
+  
+  nimages <- length(list_of_csv)
+  
+  pdf(file = glue::glue("./all_patients_with_{names(list_of_pdfs)[i]}.pdf"), width=8, height=6)
+  for (j in c(1:nimages)) {
+    cat(j, "\n")
+    
+    study <- df$case_number[j]
+    series <- df$SeriesInstanceUID2[j]
+    subtitle <- glue::glue("https://viewer.imaging.datacommons.cancer.gov/slim/studies/", study, "/series/", series)
+    
+    patient <- df$patient[j]
+    location <- df$location[j]
+    fixative <- df$fixative[j]
+    diagnosis <- df$diagnosis[j]
+    
+    p <- ggplot(list_of_csv[[j]], aes(x = -minx, y = miny)) +
+      geom_raster(aes(fill = prob_Lymphocytes), alpha = 0.5) +
+      scale_fill_viridis_b() +
+      coord_flip() +
+      ggtitle(patient, subtitle = glue::glue(
+        "Diagnosis - ", diagnosis, "\n",
+        "Location - ", location, "\n",
+        "Fixative - ", fixative
+      )) +
+      theme(plot.title = element_text(size =12))
+    
+    print(p)
+    grid.text(x = 0.5, y = 0.95, label = subtitle, gp = gpar(fontsize=6))
+  }
+  dev.off()
+  
+}
+```
+

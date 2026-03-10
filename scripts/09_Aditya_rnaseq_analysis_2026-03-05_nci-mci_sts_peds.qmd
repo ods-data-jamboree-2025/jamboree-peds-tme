@@ -1,0 +1,723 @@
+---
+title: "2026-03-05 nci-mci sts peds preliminary analysis"
+author: "Aditya"
+date: "2026-03-05"
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  fig-width: 6
+  fig-height: 4
+
+format: html
+editor_options:
+  chunk_output_type: console
+---
+
+
+# Preprocessing 
+
+```{r}
+#| label: load libraries
+
+rm(list = ls())
+
+library(tidyverse)
+library(readxl)
+library(immunedeconv)
+library(pheatmap)
+library(ggpubr)
+library(RColorBrewer)
+
+library(GSVA)
+
+library(survival)
+library(survminer)
+
+library(clusterProfiler)
+library(msigdbr)
+library(enrichplot)
+library(org.Hs.eg.db)
+```
+
+
+```{r}
+#| label: load data
+
+# import data - tpm, counts and survival data
+# tpm <- read.delim("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/RSEM.genes.TPM.117samples_filtered_new.txt")
+tpm <- read.delim("~/all repos/nci-mci-project/data/RSEM.genes.TPM.116samples_filtered_new.txt")
+counts <- read.delim("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/RSEM.genes.expected_count.all_samples.txt")
+survival <- readxl::read_excel("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/Copy of EFS OS data25FEB2026.xlsx")
+metadata <- readr::read_tsv("~/nhalo1/Data July 2020 onwards/jamboree ccdi-mci/phs002790_117_combine_diagnosis.tsv")
+
+
+```
+
+```{r}
+# Remove the PBCCFK patient from the cohort
+
+tpm <- tpm |> 
+  dplyr::select(-starts_with("PBCCFK"))
+
+counts <- counts |> 
+  dplyr::select(-starts_with("PBCCFK"))
+
+survival <- survival |> 
+  dplyr::filter(USI != "PBCCFK")
+
+metadata <- metadata |> 
+  dplyr::filter(participant != "PBCCFK")
+```
+
+
+```{r}
+#| label: preprocess tpm
+#| eval: false
+
+# remove the ensg gene id
+tpm <- tpm |> 
+  dplyr::select(-gene_id)
+
+# identify duplicate gene names 
+duplicate_genes <- tpm |> 
+  dplyr::group_by(gene) |> 
+  dplyr::summarise(n = n()) |> 
+  dplyr::filter(n > 1) |> 
+  dplyr::pull(gene)
+
+# gene duplicates, took average and column to rownames
+tpm <- tpm |> 
+  dplyr::group_by(gene) |> 
+  dplyr::summarise(across(everything(), mean, na.rm = TRUE), .groups = "drop") |> 
+  tibble::column_to_rownames(var = "gene")
+
+saveRDS(tpm, file = file.path(here::here(), "data", "tpm.RDS"))
+rm(tpm)
+```
+
+```{r}
+tpm <- readRDS(file.path(here::here(), "data", "tpm.RDS"))
+```
+
+
+
+```{r}
+#| label: preprcess surival
+
+survival <- survival |> 
+    dplyr::select(USI, EFS_Time, EFS_Event, OS_Time, OS_Event) |> # select only the columns needed
+    dplyr::filter(!(EFS_Time == 0)) # remove observations where no EFS was recorded
+```
+
+**Only 71 patients have a survival recorded.**
+
+```{r}
+#| label: preprocess metadata
+
+metadata <- data.frame(sample = colnames(tpm)) |> 
+    tidyr::separate(sample, into = c("participant", "specimen"), sep = "_", remove = F) |> 
+    dplyr::inner_join(metadata, by = "participant") |> 
+    dplyr::select(sample, participant, specimen, first_diagnosis, all_diagnosis, Paper_Diagnosis, anatomic_site.x, sample_description)
+```
+
+
+Also, I have added another variable to the metadata: main_diagnoses, combining paper diagnoses into groups for ease of visualization: eRMS, fpRMS, DSRCT, nosRMS, Others
+
+```{r}
+#| label: combining diagnoses in the metadata
+
+all_diagnoses <- unique(metadata$Paper_Diagnosis)
+
+metadata <- metadata |>
+  dplyr::mutate(main_diagnoses = case_when(
+    Paper_Diagnosis %in% c("Embryonal rhabdomyosarcoma", "Embryonal rhabdomyosarcoma_new") ~ "eRMS",
+    Paper_Diagnosis %in% c("Fusion positive FOXO1 rhabdomyosarcoma") ~ "fpRMS",
+    Paper_Diagnosis %in% c("Desmoplastic Small Round Cell Tumor") ~ "DSRCT",
+    Paper_Diagnosis %in% c("Rhabdomyosarcoma, NOS", "Spindle cell sclerosing rhabdomyosarcoma, MYOD1") ~ "nosRMS",
+    TRUE ~ "Others"
+  ))
+
+```
+
+
+
+
+```{r}
+#| label: setting colors and parameters
+
+sarcoma_types <- c(
+  "Synovial Sarcoma",
+  "Undifferentiated pleomorphic sarcoma",
+  "Embryonal rhabdomyosarcoma",
+  "Fusion positive FOXO1 rhabdomyosarcoma",
+  "Ewing sarcoma",
+  "Nodular fasciitis",
+  "Angiomatoid fibrous histiocytoma",
+  "Inflammatory myofibroblastic tumor",
+  "Desmoplastic Small Round Cell Tumor",
+  "Mesenchymal chondrosarcoma",
+  "Epithelioid sarcoma",
+  "Rhabdomyosarcoma, NOS",
+  "Kinase altered spindle cell tumor",
+  "Desmoid fibromatosis",
+  "Undifferentiated spindle cell sarcoma",
+  "Pseudomyogenic hemangioendothelioma",
+  "Alveolar soft part sarcoma",
+  "NUTM1-rearranged sarcoma",
+  "Cellular myofibroma, SRF fusion",
+  "CIC-rearranged sarcoma",
+  "Undifferentiated round cell sarcoma",
+  "Dermatofibrosarcoma protuberans",
+  "Myoepithelial tumor of bone/soft tissue",
+  "Pleuropulmonary blastoma",
+  "Embryonal rhabdomyosarcoma_new",
+  "Spindle cell sclerosing rhabdomyosarcoma, MYOD1",
+  "CNS Sarcoma_new",
+  "BCOR-altered sarcoma",
+  "Melanotic neuroectodermal tumor of infancy",
+  "try to get path report",
+  "Malignant rhabdoid tumor",
+  "Gastrointestinal stromal tumor",
+  "Infantile fibrosarcoma",
+  "Spindle cell sarcoma with MGA::NUTM1"
+)
+
+
+colors <- c("#66c2a5",
+            "#85b696",
+            "#a6ac8a",
+            "#c5a07a",
+            "#e5956c",
+            "#dd927e",
+            "#c69694",
+            "#ae9aab",
+            "#979ec1",
+            "#979dca",
+            "#ab98c8",
+            "#be93c6",
+            "#d18fc4",
+            "#e48ac3",
+            "#db98ae",
+            "#cda897",
+            "#bfb97f",
+            "#b1c968",
+            "#b1c968",
+            "#a8d852",
+            "#bbd84b",
+            "#ced843",
+            "#e1d83b",
+            "#f4d836",
+            "#fcd738",
+            "#f7d24d",
+            "#f1ce63",
+            "#ecc978",
+            "#e6c68f",
+            "#e3ccab",
+            "#d2bd9f",
+            "#c8baa5",
+            "#e3d7c5",
+            "#b3b3b3"
+            )
+
+
+annotation_colors <- list(
+  Paper_Diagnosis = setNames(
+    colors, sarcoma_types
+  )
+)
+
+heatmap_colors <- colorRampPalette(c("blue", "white", "red"))(100)
+```
+
+
+
+
+```{r}
+#| label: loading gene signatures
+
+# loading gene signatures from the .txt files already exported
+list_gene_sets_files <- list.files(path = "~/nhalo1/Data July 2020 onwards/scrnaseq/signatures/", pattern = ".txt")
+
+list_gene_sets <- list()
+
+for (fname in list_gene_sets_files) {
+  list_gene_sets[fname] <- read.delim(file.path("~/nhalo1/Data July 2020 onwards/scrnaseq/signatures/", fname))
+  print(fname)
+}
+
+names(list_gene_sets) <- gsub(".txt", "", names(list_gene_sets))
+
+# selecting the important genesets
+list_gene_sets <- list_gene_sets[c("Macrophages", "M1", "M2" ,"cDC1", "cDC2", "mDC", "MDSC", "IFNG", "Lipid metabolism", "Glutamine", "Aerobic Glycolysis", "Hypoxia" )]
+
+# loading more gene sets
+list_gene_sets$CTL <- c("CD8A", "CD8B", "GZMA", "GZMB", "GZMK", "GZMH", "PRF1", "GNLY", "IFNG", "TNF", "CXCR3", "CX3CR1", "KLRD1", "KLRG1", "EOMES", "TBX21", "IL2RB", "IL7R", "LAG3", "PDCD1")
+list_gene_sets[["Bcell"]] <- c("CD19", "CD20", "MS4A1", "CD79A", "CD79B", "PAX5", "POU2AF1", "SPIB", "IGHM", "IGHD", "IGHA1", "IGHG1", "CD22", "CD24", "CD37", "CR2", "BANK1", "TNFRSF13C", "CXCR5", "MZB1")
+
+# loading genesets related to TAMs
+list_gene_sets$IFN_TAMs <- c("CASP1","CASP4","CCL2","CCL3","CCL4","CCL7","CCL8","CD274","CD40","CXCL2","CXCL3","CXCL9","CXCL10","CXCL11","IDO1","IFI6","IFIT1","IFIT2","IFIT3","IFITM1","IFITM3","IRF1","IRF7","ISG15","LAMP3","PDCD1LG2","TNFSF10","C1QA","C1QC","CD38","IL4I1","IFI44L")
+
+list_gene_sets$Inflam_TAMs <- c("CCL2","CCL3","CCL4","CCL5","CCL20","CCL3L1","CCL3L3","CCL4L2","CCL4L4","CXCL1","CXCL2","CXCL3","CXCL5","CXCL8","G0S2","IL1B","IL1RN","IL6","INHBA","KLF2","KLF6","NEDD9","PMAIP1","S100A8","S100A9","SPP1")
+
+list_gene_sets$LA_TAMs <- c("ACP5","AOPE","APOC1","ATF1","C1QA","C1QB","C1QC","CCL18","CD163","CD36","CD63","CHI3L1","CTSB","CTSD","CTSL","F13A1","FABP5","FOLR2","GPNMB","IRF3","LGALS3","LIPA","LPL","MACRO","MERTK","MMP7","MMP9","MMP12","MRC1","NR1H3","NRF1","NUPR1","PLA2G7","RNASE1","SPARC","SPP1","TFDP2","TREM2","ZEB1")
+
+list_gene_sets$Angio_TAMs <- c("ADAM8","AREG","BNIP3","CCL2","CCL4","CCL20","CD163","CD300E","CD44","CD55","CEBPB","CLEC5A","CTSB","EREG","FCN1","FLT1","FN1","HES1","IL1B","IL1RN","IL8","MAF","MIF","NR1H3","OLR1","PPARG","S100A8","S100A9","S100A12","SERPINB2","SLC2A1","SPIC","SPP1","THBS1","TIMP1","VCAN","VEGFA")
+
+list_gene_sets$Reg_TAMs <- c("CCL2","CD274","CD40","CD80","CD86","CHIT1","CX3CR1","HLA-A","HLA-C","HLA-DQA1","HLA-DQB1","HLA-DRA","HLA-DRB1","HLA-DRB5","ICOSLG","IL10","ITGA4","LGALS9","MACRO","MRC1","TGFB2")
+
+list_gene_sets$Prolif_TAMs <- c("CCNA2","CDC45","CDK1","H2AFZ","HIST1H4C","HMGB1","HMGN2","MKI67","RRM2","STMN1","TOP2A","TUBA1B","TUBB","TYMS")
+
+list_tam_gene_sets <- list_gene_sets[c("Prolif_TAMs", "Reg_TAMs", "IFN_TAMs", "Inflam_TAMs", "LA_TAMs", "Angio_TAMs")]
+```
+
+
+```{r}
+#| label: helper functions for ssgsea and heatmaps
+
+# function to perform ssgsea using the gsva function
+perform_ssgsea <- function(df, list_of_genes) {
+  s <- ssgseaParam(as.matrix(df), list_of_genes)
+  g <- gsva(s, verbose = F)
+  return(g)
+}
+
+# function to plot heatmap
+plot_heatmap <- function(df, genes = NULL, ...) {
+  
+  if(!is.null(genes)) {
+    df <- df[rownames(df) %in% genes, , drop = FALSE]
+  }
+  
+  p <- pheatmap(df, scale = "row", show_colnames = F, ...)
+  
+  return(p)
+}
+
+
+plot_ssgsea_heatmap <- function(scores, ...) {
+  p <- pheatmap(scores, scale = "row", show_colnames = F, ...)
+  return(p)
+}
+
+run_gene_signatures <- function(data, geneset_name, genes, ...) {
+  plot_heatmap(df = data, genes = genes, ...)
+}
+```
+
+
+# ssGSEA based clustering
+
+```{r}
+#| label: ssgsea for all the main gene sets
+
+scores <- perform_ssgsea(tpm, list_gene_sets)
+p <- plot_ssgsea_heatmap(scores, color = heatmap_colors, cutree_col = 5, main = "Heatmap based on single sample GSEA")
+
+```
+
+Based on this heatmap, I then assigned clusters to the samples.
+
+
+```{r}
+
+
+# cluster3 <- cutree(p$tree_col, k = 5)
+# metadata <- as.data.frame(cluster3) |> 
+#   rownames_to_column(var = "sample") |> 
+#   inner_join(metadata, by = "sample")
+# 
+# 
+# annotation_colors$cluster3 <- c("1" = "#0072b2", "2" = "#cc79a7", "3" = "#009e73", "4" = "orange", "5" = "black")
+# 
+# col_annot <- metadata |> 
+#   tibble::column_to_rownames(var = "sample") |> 
+#   dplyr::select(Paper_Diagnosis, cluster3, main_diagnoses)
+# 
+# plot_ssgsea_heatmap(scores,)
+```
+
+
+
+```{r}
+#| label: Adding clustering information to the metadata
+
+cluster4 <- cutree(p$tree_col, k = 5)
+cluster4 <- ifelse(cluster4 == 5, 3, cluster4)
+
+metadata <- as.data.frame(cluster4) |> 
+  rownames_to_column(var = "sample") |> 
+  inner_join(metadata, by = "sample")
+
+metadata$cluster3 <- ifelse(metadata$cluster4 == "4", "2", metadata$cluster4)
+
+metadata$cluster2 <- ifelse(metadata$cluster3 == "3", "2", metadata$cluster3)
+
+# setting reference as cluster 3
+metadata$cluster4 <- factor(metadata$cluster4, levels = c(3, 1, 2, 4))
+metadata$cluster3 <- factor(metadata$cluster3, levels = c(3, 1, 2))
+metadata$cluster2 <- factor(metadata$cluster2, levels = c(2, 1))
+```
+
+
+
+
+```{r}
+#| label: column annotations for the heatmap including the cluster
+
+col_annot <- metadata |> 
+  tibble::column_to_rownames(var = "sample") |> 
+  dplyr::select(Paper_Diagnosis, cluster4, cluster3, cluster2, main_diagnoses)
+
+annotation_colors$cluster4 <- c("1" = "#0072b2", "2" = "#cc79a7", "3" = "#009e73", "4" = "#e6c84f")
+annotation_colors$cluster3 <- c("1" = "#0072b2", "2" = "#cc79a7", "3" = "#009e73")
+annotation_colors$cluster2 <- c("1" = "#0072b2", "2" = "#009e73")
+annotation_colors$main_diagnoses <- c("eRMS" = "#ae9aab", "fpRMS" = "#e5956c", "DSRCT" = "#66c2a5", "nosRMS" = "cornflowerblue", "Others" = "#b3b3b3")
+
+
+```
+
+
+
+```{r}
+#| label: plotting the gene siganture heatmap with annotations
+#| fig-height: 6
+#| fig-width: 10
+
+plot_ssgsea_heatmap(scores, color = heatmap_colors, annotation_col = col_annot[c("cluster4", "main_diagnoses")], annotation_colors = annotation_colors, main = "Heatmap based on ssGSEA with cluster and main diagnoses")
+```
+
+
+```{r}
+#| label: printing patient id in each cluster
+
+for(i in c(1:4)) {
+  pts <- metadata |> dplyr::filter(cluster4 == i) |> dplyr::pull(participant) |> gsub("_.*$", "", x = _)
+  print(glue::glue("Patients in cluster {i}\n"))
+  print(pts)
+}
+
+```
+
+```{r}
+#| label: plotting the distribution across the cluster and main_diagnoses
+
+metadata |> 
+  ggplot(aes(x = main_diagnoses, fill = cluster4)) +
+           geom_bar(position = "stack", stat = "count") +
+  scale_fill_manual(values = annotation_colors$cluster4)+
+  ggtitle(label = "Clusters to which the samples with different diagnoses belong to")+
+  theme_bw()
+
+metadata |> 
+  ggplot(aes(x = cluster4, fill = main_diagnoses)) +
+           geom_bar(position = "stack", stat = "count") +
+  scale_fill_manual(values = annotation_colors$main_diagnoses)+
+  ggtitle(label = "Main diagnoses to which samples in various clusters belong to") +
+  theme_bw()
+```
+
+
+### Samples with good quality images
+
+Tissues in formalin and the clusters they belong to: 
+
+Cluster 1 
+PBCTRN
+PBCMBU
+PBCGLF
+PBCGLF
+PBBUKA
+PBBRBS
+PBBWJH
+PBBVTK
+PBCNMN
+
+Cluster 2
+PBCEKM
+PBCRZI
+
+Cluster 3
+PBBRAH
+
+
+```{r}
+#| fig-height: 10
+#| fig-width: 10
+#| label: ssgsea heatmap with annotations
+
+scores <- perform_ssgsea(tpm, list_tam_gene_sets)
+plot_ssgsea_heatmap(scores, color = heatmap_colors,  annotation_col = col_annot[c("cluster4", "main_diagnoses")], annotation_colors = annotation_colors, main = "Heatmap with different macrophage subtypes")
+```
+
+
+
+# Cell type deconvolution analysis
+
+```{r}
+#| label: quantseq and xcell
+
+res_quantiseq <- immunedeconv::deconvolute(tpm, "quantiseq", tumor = TRUE)
+res_xcell <- immunedeconv::deconvolute(tpm, "xcell", tumor = TRUE)
+```
+
+
+```{r}
+#| fig-height: 10
+#| fig-width: 10
+#| label: quantiseq and xcell heatmaps
+
+res_quantiseq |> 
+  tibble::column_to_rownames(var = "cell_type") |> 
+  plot_heatmap(color = heatmap_colors, main = "Quantiseq", annotation_col = col_annot[c("cluster4", "main_diagnoses")], annotation_colors = annotation_colors)
+
+
+res_xcell |> 
+  tibble::column_to_rownames(var = "cell_type") |> 
+  plot_heatmap(color = heatmap_colors, main = "XCell", annotation_col = col_annot[c("cluster4", "main_diagnoses")], annotation_colors = annotation_colors)
+```
+
+
+
+```{r}
+#| label: xcell and quantiseq stat comparison and boxplot
+#| fig-width: 10
+#| fig-height: 8
+
+library(ggpubr)
+
+cell_types <- sort(unique(res_xcell$cell_type))
+
+
+res_xcell |> 
+  dplyr::mutate(broad = case_when(
+    cell_type %in% cell_types[c(1, 2, 3, 4, 6, 24)] ~ "B",
+    cell_type %in% cell_types[c(23, 26:39)] ~ "T",
+    cell_type %in% cell_types[c(14, 15, 16, 19, 20, 21, 22)] ~ "Myeloid",
+    cell_type %in% cell_types[c(5, 7, 8, 9, 10, 11, 12, 17)] ~ "Other",
+    cell_type %in% cell_types[c(13, 18, 25)] ~ "scores"
+  )) |> 
+  tidyr::pivot_longer(cols = -c("cell_type", "broad"), names_to = "samples", values_to = "score") |> 
+  dplyr::inner_join(metadata, by = c("samples" = "sample"))  %>% 
+  split(.$broad) %>%
+  imap(.f = ~ {
+    ggplot(.x, aes(y = score, x = cluster4, fill = cluster4)) +
+      geom_boxplot() + 
+      theme(axis.text.x = element_text(angle = 45)) + 
+      # ggtitle(glue::glue("XCell based cell types comparison across clusters for major Cell type: {.$broad}"))+
+      scale_fill_manual(values = c("1" = "#0072b2", "2" = "#cc79a7", "3" = "#009e73", "4" = "#e6c84f")) +
+      facet_wrap(facets = vars(cell_type), ncol = 3, scales = "free") +  
+      stat_compare_means(method = "wilcox", comparisons = list(c("3", "1"),
+                                                           c("3", "2"),
+                                                           c("3", "4")), vjust = 1)+
+  theme_bw() 
+  })
+
+
+
+res_quantiseq |> 
+  tidyr::pivot_longer(cols = -c("cell_type"), names_to = "samples", values_to = "score") |> 
+  dplyr::inner_join(metadata, by = c("samples" = "sample"))  %>%
+  ggplot(aes(y = score, x = cluster4, fill = cluster4))+
+  geom_boxplot()+
+  facet_wrap(facets = vars(cell_type), ncol = 3, scales = "free") + 
+  scale_fill_manual(values = c("1" = "#0072b2", "2" = "#cc79a7", "3" = "#009e73", "4" = "#e6c84f")) +
+  stat_compare_means(method = "wilcox", comparisons = list(c("3", "1"),
+                                                           c("3", "2"),
+                                                           c("3", "4")), vjust = 1) +
+  theme_bw() +
+  ggtitle(label = "Quanitseq based cell type comparison across clusters")
+
+
+
+```
+
+
+
+# Survival
+
+```{r}
+#| label: metadata_with_survival
+
+metadata_with_survival <- dplyr::inner_join(metadata, survival, by = c("participant" = "USI"))
+
+
+```
+
+
+
+```{r}
+#| label: os and efs Surv objects
+
+os <- Surv(metadata_with_survival$OS_Time, metadata_with_survival$OS_Event)
+efs <- Surv(metadata_with_survival$EFS_Time, metadata_with_survival$EFS_Event)
+```
+
+
+
+```{r}
+#| label: ggsurvplot and forestplot with 4 clusters
+
+g <- ggsurvplot(survfit(os ~ cluster4, data = metadata_with_survival), data = metadata_with_survival, title = "OS with cluster4")
+g$plot + scale_color_manual(values = c("#009e73", "#0072b2", "#cc79a7", "#e6c84f"))
+
+g <- ggsurvplot(survfit(efs ~ cluster4, data = metadata_with_survival), data = metadata_with_survival, title = "EFS with cluster4")
+g$plot + scale_color_manual(values = c("#009e73", "#0072b2", "#cc79a7", "#e6c84f"))
+
+fit <- coxph(os ~ cluster4, data = metadata_with_survival)
+ggforest(fit, data = metadata_with_survival, main = "OS with cluster4")
+
+fit <- coxph(efs ~ cluster4, data = metadata_with_survival)
+ggforest(fit, data = metadata_with_survival, main = "EFS with cluster4") 
+```
+
+# DESEQ2 
+
+```{r}
+#| label: setting the deseq2 model with cluster4 and main_diagnoses
+
+library(DESeq2)
+
+genes <- counts |> 
+  dplyr::select(gene_id, GeneName)
+
+counts.mat <- counts |> 
+  dplyr::select(-GeneName) |> 
+  tibble::column_to_rownames(var = "gene_id") |> 
+  dplyr::mutate(across(everything(), ~ as.integer(.x)))
+
+colData <-col_annot[colnames(counts.mat), ]
+
+dds <- DESeqDataSetFromMatrix(countData = counts.mat, colData = colData, design = ~ cluster4 + main_diagnoses)
+dds <- DESeq(dds)
+vsd <- vst(dds)
+```
+
+```{r}
+#| label: PCA based on different variables
+
+plotPCA(vsd, intgroup = "main_diagnoses")+scale_color_manual(values = annotation_colors$main_diagnoses) + ggtitle(label = "PCA plot with diagnoses") + theme_bw()
+plotPCA(vsd, intgroup = "cluster4") + scale_color_manual(values = annotation_colors$cluster4) + ggtitle(label = "PCA plot with clusters") + theme_bw()
+```
+
+## comparing hallmark gene sets across different 
+
+
+
+```{r}
+#| label: gene lsit for the hallmark genesets
+
+msig_hallmark <- msigdbr(
+  species = "Homo sapiens",
+  category = "H"
+) %>%
+  dplyr::select(gs_name, gene_symbol)
+```
+
+
+```{r}
+#| label: GSEA for every cluster wrt cluster 3
+#| fig-width: 10
+#| fig-height: 10
+
+for (i in c(1, 2, 4)) {
+  res <- results(dds, contrast = c("cluster4", 3, i))
+  res.df <- as.data.frame(res) |> 
+    tibble::rownames_to_column(var = "gene_id") |> 
+    inner_join(genes, by = "gene_id")
+  
+  duplicated_genes <- res.df |> dplyr::group_by(GeneName) |> summarise(n = n()) |> dplyr::filter(n > 1) |> pull(GeneName)
+  
+  res.df <- res.df |> 
+  dplyr::filter(!(GeneName %in% duplicated_genes))
+
+  gene_ranks <- res.df |> 
+    filter(!is.na(stat)) %>%
+    arrange(desc(stat)) %>%
+    distinct(GeneName, .keep_all = TRUE)
+
+  gene_list <- gene_ranks$stat
+  names(gene_list) <- gene_ranks$GeneName
+  
+  
+  hallmark_gsea <- GSEA(
+  geneList     = gene_list,
+  TERM2GENE    = msig_hallmark,
+  minGSSize    = 15,
+  maxGSSize    = 500,
+  pvalueCutoff = 0.05,
+  verbose      = FALSE
+)
+  
+  gsea_df <- hallmark_gsea@result %>%
+  dplyr::filter(p.adjust < 0.05) %>%
+  dplyr::arrange(desc(NES))
+
+  g <- ggplot(gsea_df, aes(x = reorder(Description, NES), y = NES, fill = p.adjust)) +
+    geom_col() +
+    coord_flip() +
+    scale_fill_continuous(trans = "log10", name = "p.adj") +
+    labs(
+      x = NULL,
+      y = "Normalized Enrichment Score (NES)",
+      title = glue::glue("GSEA – Hallmark Pathways comparing cluster 3 to {i}")
+    ) +
+    theme_classic()
+  
+  print(g)
+}
+```
+
+# Immune checkpoints
+
+```{r}
+#| label: Expression of various genes across clusters and main_diagnoses
+
+tpm.l <- tpm |> 
+  rownames_to_column(var = "gene") |> 
+  tidyr::pivot_longer(cols = -gene, names_to = "sample", values_to = "tpm") |> 
+  inner_join(metadata, by = c("sample"))
+
+genes_checkpts <- c("CD274", "PDCD1", "LAG3", "ICOS", "HAVCR2", "TIGIT", "CD276")
+genes_tls <- c("FDCSP", "CCL19", "CCL21", "CXCL13", "CXCR5", "CR1", "CR2", "NTAN1", "MS4A1", "IGHG1", "JCHAIN", "IGHA1")
+
+tpm.l |> 
+  dplyr::filter(gene %in% genes_checkpts) |> 
+  ggplot(aes(y = log2(tpm + 1), x = gene, fill = cluster4)) +
+  geom_boxplot()+
+  scale_fill_manual(values = annotation_colors$cluster4) +
+  theme_bw() +
+  ggtitle("Expression of checkpoint genes across different cluster")
+
+tpm.l |> 
+  dplyr::filter(gene %in% genes_tls) |> 
+  ggplot(aes(y = log2(tpm + 1), x = gene, fill = cluster4)) +
+  geom_boxplot()+
+  scale_fill_manual(values = annotation_colors$cluster4) +
+  theme_bw() +
+  ggtitle("Expression of TLS genes across different cluster") +
+  theme(axis.text.x = element_text(angle = 45))
+
+
+tpm.l |> 
+  dplyr::filter(gene %in% genes_checkpts) |> 
+  ggplot(aes(y = log2(tpm + 1), x = gene, fill = main_diagnoses)) +
+  geom_boxplot()+
+  scale_fill_manual(values = annotation_colors$main_diagnoses) +
+  theme_bw() +
+  ggtitle("Expression of checkpoint genes across different main_diagnoses")
+
+tpm.l |> 
+  dplyr::filter(gene %in% genes_tls) |> 
+  ggplot(aes(y = log2(tpm + 1), x = gene, fill = main_diagnoses)) +
+  geom_boxplot()+
+  scale_fill_manual(values = annotation_colors$main_diagnoses) +
+  theme_bw() +
+  ggtitle("Expression of TLS genes across different main_diagnoses") +
+  theme(axis.text.x = element_text(angle = 45))
+
+```
+
+
+Remove PBCCFK patient
